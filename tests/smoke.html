@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- UI smoke test. Serve the project (python3 -m http.server 8788) and open /tests/smoke.html: every line should start with PASS. -->
+<meta charset="utf-8"><title>Circles smoke test</title>
+<pre id="out">running…</pre>
+<script>
+const log = [];
+const ok = (name, cond, extra = '') => log.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? '  [' + extra + ']' : ''));
+const f = document.createElement('iframe');
+f.style.cssText = 'width:1200px;height:900px;border:0'; document.body.append(f);
+f.src = '/index.html#/board/week';
+const wait = (ms = 250) => new Promise(r => setTimeout(r, ms));
+f.onload = async () => {
+  try {
+    await wait(600);
+    const w = f.contentWindow, d = f.contentDocument;
+    const $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
+    const names = () => $$('.c-row[data-id] .c-who b').map(e => e.textContent.trim());
+    const base = names();
+    ok('overall board lists 8 members', base.length === 8, base.join(','));
+
+    $$('.c-chip').find(c => c.textContent.includes('Steps')).click(); await wait();
+    ok('Steps chip changes route', w.location.hash.includes('m=steps'), w.location.hash);
+    ok('Steps board title', $('.c-card-head h2').textContent.includes('Steps'));
+    ok('Steps order differs from overall', names().join() !== base.join());
+    $$('.c-seg-btn').find(c => c.textContent === 'Actual').click(); await wait();
+    ok('Actual toggle shows raw numbers', /\d,\d{3}/.test($('.c-row .c-val').textContent), $('.c-row .c-val').textContent);
+
+    $$('.c-seg-btn').find(c => c.textContent === 'Day').click(); await wait();
+    ok('Day period', w.location.hash.includes('/day/'));
+    $('[data-nav="-1"]').click(); await wait();
+    ok('Previous day navigates', $('.c-nav-label').textContent === 'Yesterday', $('.c-nav-label').textContent);
+    ok('Next is enabled from yesterday', !$('[data-nav="1"]').disabled);
+    $$('.c-seg-btn').find(c => c.textContent === 'All time').click(); await wait();
+    ok('All time has no date navigation', !$('[data-nav]') && /Since/.test($('.c-nav').textContent));
+    $$('.c-chip').find(c => c.textContent.includes('Streak')).click(); await wait();
+    ok('Streak board shows days', /day/.test($('.c-row .c-val').textContent), $('.c-row .c-val').textContent);
+
+    $('.c-row[data-id="riya"]').click(); await wait();
+    ok('Row opens the member view', w.location.hash.includes('/member/riya'), w.location.hash);
+    ok('Member has 5 tiles and 14 bars', $$('.c-tile').length === 5 && $$('.c-colwrap').length === 14, $$('.c-tile').length + '/' + $$('.c-colwrap').length);
+    ok('Bars carry tooltips', !!$('.c-colwrap').dataset.tip);
+
+    w.location.hash = '#/factors/week'; await wait();
+    ok('Factors shows 5 cards and 4 records', $$('.c-fcard').length === 5 && $$('.c-rec').length === 4, $$('.c-fcard').length + '/' + $$('.c-rec').length);
+    $('.c-fcard').click(); await wait();
+    ok('Factor card opens its board', w.location.hash.startsWith('#/board') && w.location.hash.includes('m=steps'), w.location.hash);
+
+    w.location.hash = '#/circle'; await wait();
+    $('[data-share="sleep"]').click(); await wait();
+    ok('Share toggle flips', $('[data-share="sleep"]').getAttribute('aria-checked') === 'false');
+    ok('Toast confirms', $('.c-toast').classList.contains('show') && /hidden/i.test($('.c-toast').textContent), $('.c-toast').textContent);
+    w.location.hash = '#/board/week?m=sleep'; await wait();
+    ok('Hidden factor: you are listed as Not shared', $$('.muted-row').some(r => /You/.test(r.textContent) && /Not shared/.test(r.textContent)));
+    w.location.hash = '#/circle'; await wait();
+    for (const k of ['steps', 'active', 'kcal']) { $(`[data-share="${k}"]`).click(); await wait(80); }
+    ok('Cannot hide the last shared factor', $('[data-share="kcal"]').getAttribute('aria-checked') === 'true' || /at least one/.test($('.c-toast').textContent), $('.c-toast').textContent);
+    for (const k of ['steps', 'active', 'kcal', 'sleep']) { const s = $(`[data-share="${k}"]`); if (s.getAttribute('aria-checked') === 'false') s.click(); await wait(80); }
+
+    w.location.hash = '#/join'; await wait(); ok('Join preview renders', !!$('.c-join'));
+    w.location.hash = '#/member/nobody/week'; await wait(); ok('Unknown member falls back', !!$('.c-mhead'));
+    w.location.hash = '#/board/week/2099-01-01'; await wait(); ok('Future date clamps to today', $('.c-nav-label').textContent === 'This week', $('.c-nav-label').textContent);
+    $('[data-theme-toggle]').click(); await wait(); ok('Theme toggles', !!d.documentElement.dataset.theme, d.documentElement.dataset.theme);
+  } catch (e) { log.push('EXCEPTION ' + e.stack); }
+  document.getElementById('out').textContent = log.join('\n') + '\n\n' + log.filter(l => !l.startsWith('PASS')).length + ' problems';
+};
+</script>

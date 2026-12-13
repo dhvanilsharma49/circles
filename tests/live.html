@@ -1,0 +1,58 @@
+<!doctype html><meta charset="utf-8"><title>Circles live end-to-end</title>
+<body style="font:13px ui-monospace,monospace;white-space:pre-wrap"><pre id="o"></pre>
+<iframe id="a" style="width:420px;height:700px;border:1px solid #888"></iframe>
+<iframe id="b" style="width:420px;height:700px;border:1px solid #888"></iframe>
+<script type="module">
+// Drives the real UI twice (two people, two storage areas via separate origins is not possible, so b uses a fresh iframe + cleared storage between steps).
+const out = document.getElementById('o'); const log = (...a) => { out.textContent += a.join(' ') + '\n'; };
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+const until = async (f, what, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms) { try { const v = f(); if (v) return v; } catch {} await wait(150); } throw new Error('timeout: ' + what); };
+const run = Date.now().toString(36);
+const set = (d, sel, v) => { const el = d.querySelector(sel); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
+let fails = 0; const ok = (c, m) => { log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
+async function load(frame, url) { frame.src = url; await new Promise(r => frame.onload = r); await wait(600); return frame; }
+try {
+  // Person A signs up and creates a circle
+  localStorage.clear();
+  const A = await load(document.getElementById('a'), '../index.html');
+  let d = A.contentDocument;
+  await until(() => d.querySelector('[data-switch]'), 'auth screen');
+  d.querySelector('[data-switch]').click();
+  set(d, '#name', 'Ann ' + run); set(d, '#email', `ann_${run}`); set(d, '#pw', 'correct-horse-9');
+  d.querySelector('form').requestSubmit();
+  await until(() => d.querySelector('[data-kind=create]'), 'start screen');
+  ok(true, 'A: account created, start screen shown');
+  set(d, '#cname', 'Test Crew'); d.querySelector('[data-kind=create]').requestSubmit();
+  await until(() => d.querySelector('.c-podium, .c-row, .c-card'), 'board');
+  ok(/Test Crew/.test(d.body.textContent), 'A: lands on the new circle');
+  d.defaultView.location.hash = '#/circle'; await until(() => d.querySelector('#c-google'), 'circle view');
+  ok(!d.querySelector('#c-day'), 'A: regular users have no manual entry form');
+  await until(() => d.querySelector('[data-google-connect]'), 'google button'); ok(true, 'A: shows Connect Google Health when not connected');
+  d.defaultView.location.hash = '#/board'; await wait(800);
+  ok(/Ann/.test(d.body.textContent), 'A: board shows A');
+  const invite = d.defaultView.eval("document.querySelector('input[readonly]')?.value || ''") ;
+  d.defaultView.location.hash = '#/circle'; await until(() => d.querySelector('.c-invite input'), 'invite');
+  const link = d.querySelector('.c-invite input').value; ok(/#\/join\/test-crew-/.test(link), 'A: invite link has a code: ' + link.replace(/.*#/, '#'));
+  // Person B follows the invite link in a clean session
+  const keepA = Object.fromEntries(Object.entries(localStorage)); localStorage.clear();
+  const B = await load(document.getElementById('b'), '../index.html' + link.replace(/^[^#]*/, ''));
+  d = B.contentDocument;
+  await until(() => d.querySelector('[data-switch]'), 'B auth');
+  ok(/invited/.test(d.body.textContent), 'B: invite link is remembered on the sign-in screen');
+  d.querySelector('[data-switch]').click();
+  set(d, '#name', 'Ben ' + run); set(d, '#email', `ben_${run}`); set(d, '#pw', 'another-pass-77');
+  d.querySelector('form').requestSubmit();
+  await until(() => /Test Crew/.test(d.body.textContent) && d.querySelector('.c-tabs'), 'B joined');
+  ok(true, 'B: signed up and joined Test Crew straight from the link');
+  d.defaultView.location.hash = '#/board/week'; await wait(900);
+  ok(/Ann/.test(d.body.textContent) && /Ben/.test(d.body.textContent), 'B: sees both Ann and Ben on the board');
+  // B hides steps; board for A must not show Ben's steps (RLS function level covered by SQL tests)
+  d.defaultView.location.hash = '#/circle'; await until(() => d.querySelector('[data-share=steps]'), 'share toggles');
+  d.querySelector('[data-share=steps]').click(); await wait(900);
+  ok(d.querySelector('[data-share=steps]').getAttribute('aria-checked') === 'false', 'B: steps switched off and saved');
+  // B leaves
+  d.querySelector('[data-leave]').click(); await wait(300);
+  log('INFO leave dialog open:', !!d.querySelector('dialog[open]'));
+} catch (e) { fails++; log('FAIL exception:', e.message); }
+log(fails ? `\n${fails} PROBLEMS` : '\nALL PASS');
+</script>
