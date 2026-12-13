@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Circles privacy policy</title>
+<style>body{font:16px/1.55 system-ui,sans-serif;max-width:680px;margin:40px auto;padding:0 18px;color:#1d1d1f}h1{font-size:26px}h2{font-size:18px;margin-top:28px}a{color:#2563eb}@media(prefers-color-scheme:dark){body{background:#0b0b0b;color:#eee}a{color:#7aa7ff}}</style></head>
+<body>
+<h1>Circles privacy policy</h1>
+<p>Last updated: December 13, 2026. Circles is a small app that lets friends compare daily activity averages. <a href="./">Open Circles</a>.</p>
+
+<h2>What Circles collects</h2>
+<ul>
+<li><b>Account:</b> the name you choose, a username, and a password (stored hashed by our authentication provider, Supabase).</li>
+<li><b>Daily totals:</b> for each day, your steps, active minutes, active calories burned and minutes slept. Nothing more detailed than one number per day.</li>
+<li><b>Goals and settings:</b> your personal goals, which of the four totals you share, and which circles you belong to.</li>
+<li><b>If you connect Google Health:</b> a Google refresh token, kept on the server only, used to fetch the daily totals above, and your time zone.</li>
+</ul>
+
+<h2>What Circles does not collect</h2>
+<p>Heart rate, heart-rate variability, sleep stages, location, workouts, body measurements, or anything minute-by-minute. Circles requests only two read-only Google Health permissions: activity and fitness, and sleep.</p>
+
+<h2>Who can see your data</h2>
+<p>Only people in a circle you joined can see your daily totals, and only the ones you choose to share. You can switch any of them off at any time, and your numbers disappear from the board straight away. Nobody outside your circles can see them. We do not sell data, show ads, or share data with third parties.</p>
+
+<h2>Google user data</h2>
+<p>Circles' use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy#limited-use">Google API Services User Data Policy</a>, including the Limited Use requirements. Data from Google Health is used only to show your daily totals to you and to the circles you chose. It is not used for advertising, is not sold, and is not used to train AI models.</p>
+
+<h2>Disconnecting and deleting</h2>
+<ul>
+<li>In the Circle tab, choose <b>Disconnect</b> to revoke Circles' access to Google Health and delete the stored token. You can also remove access at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+<li>Choose <b>Leave circle</b> to stop sharing with a circle.</li>
+<li>To delete your account and all stored data, open an issue at <a href="https://github.com/dhvanilsharma49/circles/issues">github.com/dhvanilsharma49/circles/issues</a> and it will be removed.</li>
+</ul>
+
+<h2>Where data is stored</h2>
+<p>In a Supabase database (hosted in the United States, East). Data is protected by access rules so one person can read another's totals only through a circle they both belong to.</p>
+
+<h2>Changes and contact</h2>
+<p>If this policy changes, the date above changes. Questions: <a href="https://github.com/dhvanilsharma49/circles/issues">open an issue</a>.</p>
+</body></html>
