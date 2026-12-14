@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Screens for the README (simulated data)</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/circles.css">
+<body><div id="circles" class="circles"></div>
+<script type="module">
+// ?screen=signin|signup|invite|start   renders a start-up screen.   Otherwise renders the app on simulated friends at #/route.
+// ?g=1 shows Google Health as connected on the Circle tab.
+const q = new URLSearchParams(location.search), root = document.getElementById('circles');
+try { localStorage.clear(); } catch {}
+if (q.get('screen')) {
+  const app = await import('../js/app.js'), s = q.get('screen');
+  if (s === 'invite') localStorage.setItem('circles.pendingCode', 'gym-crew-7k2x');
+  if (s === 'start') app.startScreen(root, {}, [], '');
+  else app.authScreen(root, {}, s === 'signup' || s === 'invite' ? 'up' : 'in');
+} else {
+  const { mountCircles } = await import('../js/circles.js'), { createDemo } = await import('../js/data-demo.js');
+  const src = createDemo();
+  src.members.forEach(m => { m.owner = m.id === 'riya'; });   // show a regular member's view (no owner-only buttons)
+  src.live = { admin: false, circles: [{ id: 'c1', name: src.circle.name }], refresh: async () => {},
+    googleStatus: async () => (q.get('g') ? { last_sync_at: new Date().toISOString(), last_error: null } : null) };
+  mountCircles(root, { source: src });
+  // Show the real site address in the invite box (the page itself is served from localhost).
+  const link = 'https://dhvanilsharma49.github.io/circles/#/join/' + src.circle.code;
+  const fix = () => root.querySelectorAll('.c-invite input').forEach(i => { if (i.value !== link) i.value = link; });
+  new MutationObserver(fix).observe(root, { childList: true, subtree: true }); fix();
+}
+</script>
