@@ -295,3 +295,11 @@ a.c-row:hover { background: var(--surface-2); }
 .c-tab, .c-btn, .c-chip, .c-seg-btn, .c-switch, .c-icon { cursor: pointer; }
 .c-btn.sm { padding: 5px 12px; font-size: 12.5px; }
 .c-end { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+
+/* ---------- Admin page ---------- */
+.c-admin { display: grid; gap: 16px; max-width: 760px; margin: 0 auto; }
+.c-accts { display: grid; gap: 12px; }
+.c-acct { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); list-style: none; }
+.c-acct-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.c-mchips { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.c-mchip { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-1); }

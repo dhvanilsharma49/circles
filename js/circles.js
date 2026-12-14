@@ -1,13 +1,13 @@
 // Circles UI. mountCircles(root, { source, prefix }) renders into any element, so the same code runs
 // standalone (index.html) or as a tab inside Vitals (pass prefix to keep its hash router out of the way).
-import * as P from './periods.js?v=6153a960';
-import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=6153a960';
-import { esc, avatar, ring, bar, ICONS } from './ui.js?v=6153a960';
-import { INGEST_URL } from './config.js?v=6153a960';
+import * as P from './periods.js?v=0295b75e';
+import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=0295b75e';
+import { esc, avatar, ring, bar, ICONS } from './ui.js?v=0295b75e';
+import { INGEST_URL } from './config.js?v=0295b75e';
 
 const PERIODS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
 const PREV_WORD = { day: 'yesterday', week: 'last week', month: 'last month', all: 'a week ago' };
-const VIEWS = ['board', 'factors', 'member', 'circle', 'join'];
+const VIEWS = ['board', 'factors', 'member', 'circle', 'join', 'admin'];
 
 export function mountCircles(root, { source, prefix = '' } = {}) {
   const { circle, members, live } = source;
@@ -35,6 +35,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
     <div class="c-tip" role="status" aria-live="polite"></div>
     <div class="c-toast" role="status" aria-live="polite"></div>
     <dialog class="c-dlg" id="c-dlg"></dialog>`;
+  if (live?.admin) root.querySelector('.c-tabs').insertAdjacentHTML('beforeend', `<a class="c-tab" data-view="admin" href="#${prefix}/admin">${ICONS.admin}<span>Admin</span></a>`);
   const main = root.querySelector('#c-main'), tip = root.querySelector('.c-tip'), toastEl = root.querySelector('.c-toast'), dlg = root.querySelector('#c-dlg');
   try { const t = localStorage.getItem('circles.theme'); if (t) document.documentElement.dataset.theme = t; } catch { /* storage blocked */ }
 
@@ -314,24 +315,10 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
   function livePanels() {
     const g = me.goals, d = today;
     const circlesList = live.circles.length > 1 ? `<label class="c-field"><span>Switch circle</span><select id="c-switch">${live.circles.map(c => `<option value="${c.id}"${c.id === circle.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>` : '';
-    const admin = live.admin ? `<section class="c-card"><div class="c-card-head"><h2>Admin: enter a day</h2><span class="muted">${P.label('day', today)}</span></div>
-        <p class="muted">For rare fixes only, such as a missed sync. Leave a box empty to keep what's there.</p>
-        <form class="c-form grid" id="c-day" novalidate>
-          <label class="c-field wide"><span>Person</span><select name="user">${members.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></label>
-          <label class="c-field"><span>Date</span><input name="date" type="date" value="${d}" max="${d}" /></label>
-          <label class="c-field"><span>Steps</span><input name="steps" inputmode="numeric" /></label>
-          <label class="c-field"><span>Active min</span><input name="active" inputmode="numeric" /></label>
-          <label class="c-field"><span>Calories</span><input name="kcal" inputmode="numeric" /></label>
-          <label class="c-field"><span>Sleep (hours)</span><input name="sleep" inputmode="decimal" /></label>
-          <button class="c-btn" type="submit">Save</button></form></section>
-      <section class="c-card"><div class="c-card-head"><h2>Admin: accounts</h2><span class="muted" id="c-acc-count"></span></div>
-        <p class="muted">Every account in Circles, including ones in no circle. Deleting removes the sign-in, numbers, Google connection and any circles they own.</p>
-        <ul class="c-plain" id="c-accounts"><li class="muted small">Loading…</li></ul></section>` : '';
     return `<section class="c-card"><div class="c-card-head"><h2>Connect your data</h2></div>
         <p class="muted">Connect Google Health once and your numbers arrive on their own, every day. Nothing to type.</p>
         <div id="c-google" class="c-google"><p class="muted small">Checking…</p></div>
         <p class="muted small">Apple Watch? Get your Apple Health data into the Google Health app first, then connect here. Circles only reads steps, active minutes, calories and sleep. Never heart rate.</p></section>
-      ${admin}
       <section class="c-card"><div class="c-card-head"><h2>Your goals</h2></div>
         <form class="c-form grid" id="c-goals" novalidate>
           <label class="c-field"><span>Steps</span><input name="steps" inputmode="numeric" value="${g.steps}" /></label>
@@ -355,10 +342,11 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
   }
 
   /* ---------- Render ---------- */
-  const VIEW_FN = { board: boardView, factors: factorsView, member: memberView, circle: circleView, join: joinView };
+  const VIEW_FN = { board: boardView, factors: factorsView, member: memberView, circle: circleView, join: joinView, admin: adminView };
   function render() {
     route = parseRoute();
     if (live && route.view === 'join') { location.replace('#' + prefix + '/board'); return; }
+    if (route.view === 'admin' && !live?.admin) { location.replace('#' + prefix + '/board'); return; }
     const old = new Map();
     if (lastView === 'board' && route.view === 'board') main.querySelectorAll('.c-row[data-id]').forEach(el => old.set(el.dataset.id, el.getBoundingClientRect().top));
     main.innerHTML = VIEW_FN[route.view]();
@@ -380,30 +368,45 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
     if (lastView !== route.view) window.scrollTo({ top: 0 });
     lastView = route.view;
     hideTip();
-    if (live && route.view === 'circle') { fillGoogle(); if (live.admin) fillAccounts(); }
+    if (live && route.view === 'circle') fillGoogle();
+    if (live?.admin && route.view === 'admin') fillAdmin();
   }
-  async function fillAccounts() {
+  /* ---------- Admin page ---------- */
+  function adminView() {
+    return `<div class="c-admin"><section class="c-card"><div class="c-card-head"><h2>Accounts</h2><span class="muted" id="c-acc-count"></span></div>
+        <p class="muted">Every account, the circles it is in, and what you can do. Removing someone from a circle keeps their account. Deleting an account removes the sign-in, numbers, Google connection and any circles it owns.</p>
+        <ul class="c-plain c-accts" id="c-accounts"><li class="muted small">Loading…</li></ul></section>
+      <section class="c-card"><div class="c-card-head"><h2>Enter a day</h2><span class="muted">${P.label('day', today)}</span></div>
+        <p class="muted">For rare fixes only, such as a missed sync. Leave a box empty to keep what's there.</p>
+        <form class="c-form grid" id="c-day" novalidate>
+          <label class="c-field wide"><span>Person</span><select name="user" id="c-day-user"></select></label>
+          <label class="c-field"><span>Date</span><input name="date" type="date" value="${today}" max="${today}" /></label>
+          <label class="c-field"><span>Steps</span><input name="steps" inputmode="numeric" /></label>
+          <label class="c-field"><span>Active min</span><input name="active" inputmode="numeric" /></label>
+          <label class="c-field"><span>Calories</span><input name="kcal" inputmode="numeric" /></label>
+          <label class="c-field"><span>Sleep (hours)</span><input name="sleep" inputmode="decimal" /></label>
+          <button class="c-btn" type="submit">Save</button></form></section></div>`;
+  }
+  async function fillAdmin() {
     const ul = root.querySelector('#c-accounts'); if (!ul) return;
     try {
-      const rows = await live.adminUsers();
+      const [rows, mem] = await Promise.all([live.adminUsers(), live.adminMemberships()]);
       if (!root.contains(ul)) return;
+      const byUser = new Map();
+      for (const m of mem) { if (!byUser.has(m.user_id)) byUser.set(m.user_id, []); byUser.get(m.user_id).push(m); }
       root.querySelector('#c-acc-count').textContent = `${rows.length} account${rows.length === 1 ? '' : 's'}`;
-      ul.innerHTML = rows.map(u => `<li><span class="c-who"><b>${esc(u.display_name)}${u.is_admin ? ' <span class="c-pill plain">admin</span>' : ''}${u.user_id === me.id ? ' <span class="c-pill">you</span>' : ''}</b>
-        <small>${u.days} days · ${u.circles} circle${u.circles === 1 ? '' : 's'}${u.owned_circles ? ` (owns ${u.owned_circles})` : ''}${u.google ? ' · Google' : ''} · joined ${new Date(u.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' })}</small></span>
-        ${u.is_admin ? '' : `<button class="c-btn danger sm" data-del-user="${u.user_id}" data-del-name="${esc(u.display_name)}" data-del-owned="${u.owned_circles}">Delete</button>`}</li>`).join('');
+      const sel = root.querySelector('#c-day-user'); if (sel) sel.innerHTML = rows.map(u => `<option value="${u.user_id}">${esc(u.display_name)}${u.is_admin ? ' (admin)' : ''}</option>`).join('');
+      ul.innerHTML = rows.map(u => {
+        const cs = byUser.get(u.user_id) || [];
+        const chips = cs.length ? cs.map(c => `<li class="c-mchip"><span class="c-who"><b>${esc(c.circle_name)}</b><small>${c.role === 'owner' ? 'owner' : 'member'} · since ${new Date(c.joined_at).toLocaleDateString([], { month: 'short', day: 'numeric' })}</small></span>
+            ${c.role === 'owner' || u.user_id === me.id ? `<span class="muted small">${c.role === 'owner' ? 'owner' : 'you'}</span>` : `<button class="c-btn ghost sm" data-remove="${u.user_id}" data-remove-name="${esc(u.display_name)}" data-remove-circle="${c.circle_id}" data-remove-circle-name="${esc(c.circle_name)}">Remove</button>`}</li>`).join('')
+          : '<li class="muted small">Not in any circle</li>';
+        return `<li class="c-acct"><div class="c-acct-top"><span class="c-who"><b>${esc(u.display_name)}${u.is_admin ? ' <span class="c-pill plain">admin</span>' : ''}${u.user_id === me.id ? ' <span class="c-pill">you</span>' : ''}</b>
+            <small>${u.days} days${u.google ? ' · Google connected' : ''} · joined ${new Date(u.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' })}</small></span>
+            ${u.is_admin ? '' : `<button class="c-btn danger sm" data-del-user="${u.user_id}" data-del-name="${esc(u.display_name)}" data-del-owned="${u.owned_circles}">Delete account</button>`}</div>
+          <ul class="c-mchips" aria-label="Circles">${chips}</ul></li>`;
+      }).join('');
     } catch (err) { ul.innerHTML = `<li class="c-err">${esc(err.message)}</li>`; }
-  }
-  async function fillGoogle() {
-    const box = root.querySelector('#c-google'); if (!box) return;
-    try {
-      const g = await live.googleStatus();
-      if (!root.contains(box)) return;
-      const needs = g?.last_error?.startsWith('reconnect_required');
-      box.innerHTML = g
-        ? `<div class="c-conn"><span class="c-dot ${needs ? 'warn' : 'ok'}"></span><span class="c-who"><b>${needs ? 'Reconnect needed' : 'Google Health connected'}</b><small>${g.last_sync_at ? 'Last synced ' + new Date(g.last_sync_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'First import running, check back in a minute'}</small></span></div>
-           <div class="c-row-actions">${needs ? '<button class="c-btn" data-google-connect>Reconnect</button>' : '<button class="c-btn ghost" data-google-sync>Sync now</button>'}<button class="c-btn ghost" data-google-disconnect>Disconnect</button></div>`
-        : '<button class="c-btn wide" data-google-connect>Connect Google Health</button>';
-    } catch (err) { box.innerHTML = `<p class="c-err">${esc(err.message)}</p>`; }
   }
   addEventListener('hashchange', render);
 
@@ -463,14 +466,14 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
     }
     const rm = live && t.closest('[data-remove]');
     if (rm) {
-      const { remove: id, removeName: name } = rm.dataset;
-      dlg.innerHTML = `<form method="dialog"><h2>Remove ${esc(name)} from ${esc(circle.name)}?</h2>
+      const { remove: id, removeName: name, removeCircle: cid, removeCircleName: cname } = rm.dataset;
+      dlg.innerHTML = `<form method="dialog"><h2>Remove ${esc(name)} from ${esc(cname || circle.name)}?</h2>
         <p class="muted">They disappear from this circle's boards straight away. Their account and numbers are kept, and they can rejoin with an invite link.</p>
         <div class="c-row-actions end"><button class="c-btn ghost" value="cancel">Cancel</button><button class="c-btn danger" value="remove">Remove</button></div></form>`;
       dlg.showModal();
       dlg.onclose = async () => {
         const v = dlg.returnValue; dlg.returnValue = ''; if (v !== 'remove') return;
-        try { await live.removeMember(id); toast(`${name} removed`); await live.refresh(); prepare(members); render(); } catch (err) { toast(err.message); }
+        try { await live.removeMember(id, cid || undefined); toast(`${name} removed`); await live.refresh(); prepare(members); render(); } catch (err) { toast(err.message); }
       };
       return;
     }
