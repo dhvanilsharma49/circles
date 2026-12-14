@@ -7,7 +7,7 @@ const log = [];
 const ok = (name, cond, extra = '') => log.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? '  [' + extra + ']' : ''));
 const f = document.createElement('iframe');
 f.style.cssText = 'width:1200px;height:900px;border:0'; document.body.append(f);
-f.src = '/index.html#/board/week';
+f.src = '/index.html?demo#/board/week';
 const wait = (ms = 250) => new Promise(r => setTimeout(r, ms));
 f.onload = async () => {
   try {

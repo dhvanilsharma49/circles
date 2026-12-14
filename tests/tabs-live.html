@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>Live tab taps</title>
+<body style="font:13px ui-monospace,monospace"><pre id="o"></pre>
+<iframe id="a" style="width:393px;height:760px;border:1px solid #888"></iframe>
+<script type="module">
+const out = document.getElementById('o'), log = (...a) => out.textContent += a.join(' ') + '\n';
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+const until = async (f, what, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms) { try { const v = f(); if (v) return v; } catch {} await wait(150); } throw new Error('timeout: ' + what); };
+const run = Date.now().toString(36); let fails = 0; const ok = (c, m) => { log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
+const set = (d, s, v) => { d.querySelector(s).value = v; };
+try {
+  localStorage.clear();
+  const fr = document.getElementById('a'); fr.src = '../index.html'; await new Promise(r => fr.onload = r); await wait(600);
+  const w = fr.contentWindow, d = fr.contentDocument; const errs = []; w.addEventListener('error', e => errs.push(e.message));
+  await until(() => d.querySelector('[data-switch]'), 'auth'); d.querySelector('[data-switch]').click();
+  set(d, '#name', 'Tab ' + run); set(d, '#email', 'tab_' + run); set(d, '#pw', 'tab-pass-12345'); d.querySelector('form').requestSubmit();
+  await until(() => d.querySelector('[data-kind=create]'), 'start'); set(d, '#cname', 'Tabs'); d.querySelector('[data-kind=create]').requestSubmit();
+  await until(() => d.querySelector('.c-tabs'), 'app');
+  await wait(800);
+  for (const v of ['factors', 'circle', 'board', 'circle', 'factors']) {
+    const tab = d.querySelector(`.c-tab[data-view=${v}]`);
+    const r = tab.getBoundingClientRect(), hit = d.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    ok(hit && tab.contains(hit), `${v}: tab is tappable (hit ${hit?.tagName}.${hit?.className})`);
+    tab.click(); await wait(900);
+    ok(w.location.hash.startsWith('#/' + v), `${v}: URL changed to ${w.location.hash}`);
+    ok(d.querySelector('.c-tab.on')?.dataset.view === v, `${v}: tab highlighted, page shows: ${(d.querySelector('#c-main h2')?.textContent || '').slice(0, 40)}`);
+  }
+  ok(!errs.length, 'no script errors ' + errs.join('|'));
+} catch (e) { fails++; log('FAIL exception:', e.message); }
+log(fails ? `\n${fails} PROBLEMS` : '\nALL PASS');
+</script>

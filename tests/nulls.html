@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Missing values</title>
+<body style="font:13px ui-monospace,monospace"><div id="circles" class="circles"></div><pre id="o"></pre>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/circles.css">
+<script type="module">
+import { mountCircles } from '../js/circles.js'; import { createDemo } from '../js/data-demo.js';
+const o = document.getElementById('o'), log = (...a) => o.textContent += a.join(' ') + '\n', wait = (ms) => new Promise(r => setTimeout(r, ms));
+const errs = []; addEventListener('error', e => errs.push(e.message));
+const src = createDemo();
+// Real data has gaps: a missing sleep value on some days, whole fields missing on others.
+for (const m of src.members) { let i = 0; for (const [, day] of m.days) { i++; if (i % 5 === 0) day.sleep = null; if (i % 9 === 0) { day.steps = null; day.kcal = null; } if (i % 13 === 0) day.active = null; } }
+for (const m of src.members) m.days = new Map([...m.days].slice(-30));   // a month of history, like a new circle
+mountCircles(document.getElementById('circles'), { source: src });
+let fails = 0; const ok = (c, m) => { log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
+for (const v of ['board', 'factors', 'circle', 'member/riya', 'board/all', 'factors/all', 'member/you/month']) {
+  location.hash = '#/' + v; await wait(500);
+  const t = document.querySelector('#c-main').textContent;
+  ok(t.length > 40 && !/undefined|NaN|null/.test(t), `${v}: renders (${t.length} chars)` + (/undefined|NaN|null/.test(t) ? ' CONTAINS ' + t.match(/.{15}(undefined|NaN|null).{10}/)?.[0] : ''));
+}
+ok(!errs.length, 'no script errors ' + errs.join(' | '));
+log(fails ? `\n${fails} PROBLEMS` : '\nALL PASS');
+</script>

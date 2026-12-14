@@ -288,3 +288,8 @@ a.c-row:hover { background: var(--surface-2); }
 .c-conn { display: flex; align-items: center; gap: 10px; }
 .c-conn .c-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-secondary); flex: none; }
 .c-conn .c-dot.ok { background: var(--good); } .c-conn .c-dot.warn { background: var(--warning); }
+
+/* Touch: hidden floating panels must never catch taps; make taps instant on buttons and links. */
+.c-tip, .c-toast { pointer-events: none; }
+.circles a, .circles button, .circles summary, .circles label, .circles select { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.c-tab, .c-btn, .c-chip, .c-seg-btn, .c-switch, .c-icon { cursor: pointer; }

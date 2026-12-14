@@ -403,13 +403,21 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
     tip.style.left = Math.max(8, Math.min(innerWidth - t.width - 8, r.left + r.width / 2 - t.width / 2)) + 'px';
     tip.style.top = Math.max(8, r.top - t.height - 8) + 'px';
   }
-  root.addEventListener('pointerover', e => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); else hideTip(); });
+  // Hover tooltips are for a mouse. On touch, a tap shows one (see the click handler), and nothing here
+  // changes the page on touch start: iPhone Safari drops the tap's click when a hover handler does.
+  let touching = false;
+  root.addEventListener('pointerdown', e => { touching = e.pointerType !== 'mouse'; });
+  root.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const el = e.target.closest('[data-tip]'); if (el) showTip(el); else hideTip(); });
   root.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); });
   root.addEventListener('focusout', hideTip);
   addEventListener('scroll', hideTip, { passive: true });
 
   root.addEventListener('click', async e => {
     const t = e.target;
+    const tab = t.closest('a.c-tab');
+    if (tab) { e.preventDefault(); const to = tab.getAttribute('href'); if (location.hash !== to) location.hash = to.slice(1); return; }
+    const tipEl = t.closest('[data-tip]');
+    if (touching) { if (tipEl) showTip(tipEl); else hideTip(); }
     const nav = t.closest('[data-nav]'); if (nav) return step(+nav.dataset.nav);
     if (t.closest('[data-theme-toggle]')) {
       const el = document.documentElement;

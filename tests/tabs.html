@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>Phone tab hit-test</title>
+<body style="font:13px ui-monospace,monospace"><pre id="o"></pre>
+<iframe id="f" src="../index.html?demo" style="width:393px;height:760px;border:1px solid #888"></iframe>
+<script>
+const f = document.getElementById('f'), o = document.getElementById('o');
+f.onload = () => setTimeout(() => {
+  const d = f.contentDocument, w = f.contentWindow; let bad = 0;
+  for (const t of d.querySelectorAll('.c-tab')) {
+    const r = t.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const hit = d.elementFromPoint(cx, cy), ok = hit && (hit === t || t.contains(hit));
+    if (!ok) bad++;
+    o.textContent += `${ok ? 'PASS' : 'FAIL'} ${t.dataset.view}: rect ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} -> hit ${hit ? hit.tagName + '.' + hit.className : 'nothing'}\n`;
+  }
+  o.textContent += bad ? `\n${bad} PROBLEMS` : '\nALL PASS';
+}, 1500);
+</script>
