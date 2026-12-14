@@ -1,9 +1,9 @@
 // Circles UI. mountCircles(root, { source, prefix }) renders into any element, so the same code runs
 // standalone (index.html) or as a tab inside Vitals (pass prefix to keep its hash router out of the way).
-import * as P from './periods.js';
-import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js';
-import { esc, avatar, ring, bar, ICONS } from './ui.js';
-import { INGEST_URL } from './config.js';
+import * as P from './periods.js?v=6c9a76c0';
+import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=6c9a76c0';
+import { esc, avatar, ring, bar, ICONS } from './ui.js?v=6c9a76c0';
+import { INGEST_URL } from './config.js?v=6c9a76c0';
 
 const PERIODS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
 const PREV_WORD = { day: 'yesterday', week: 'last week', month: 'last month', all: 'a week ago' };
