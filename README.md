@@ -66,7 +66,12 @@ Circles gets your numbers on its own. There's nothing to type in each day.
 
 **Good to know**
 
-- **"Google hasn't verified this app."** This warning is expected, because Circles is a small private app. Tap **Advanced**, then **Continue** (or *Go to Circles*). Circles only asks to *read* steps, active minutes, calories and sleep. It never asks for heart rate.
+- **"Google hasn't verified this app."** You'll see this warning the first time. It's expected, because Circles is a small private app that hasn't been through Google's review. To carry on:
+  1. Tap **Advanced**. It's the small link at the bottom left, under the warning.
+  2. Tap **Go to … (unsafe)**. Google adds the "unsafe" label to every unverified app.
+  3. Tick the two read-only permissions and tap **Continue**.
+
+  You only do this once. Circles only asks to *read* steps, active minutes, calories and sleep. It never asks for heart rate, and you stay connected afterwards without signing in again.
 - **Fitbit and Pixel Watch** users connect directly.
 - **Apple Watch or iPhone?** Apple Health data lives on your phone, so Circles can't read it directly. Bring your Apple Health data into the Google Health app first, then connect Google Health here. Before you invite everyone, check that your steps show up in the Google Health app.
 - Tap **Sync now** any time to refresh straight away, or **Disconnect** to stop. Disconnecting also revokes Circles' access at Google.

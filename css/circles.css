@@ -309,3 +309,6 @@ a.c-row:hover { background: var(--surface-2); }
 .c-acct-top .c-who b, .c-mchip .c-who b { overflow-wrap: anywhere; }
 .c-acct-top > .c-btn, .c-mchip > .c-btn, .c-mchip > span.muted { flex: none; }
 @media (max-width: 760px) { .c-tab { padding: 6px 12px; } .c-tabs { gap: 0; } }
+
+.c-gnote { font-size: 12.5px; line-height: 1.45; margin: 10px 0 0; }
+.c-gnote b { color: var(--text-primary, inherit); font-weight: 600; }
