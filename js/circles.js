@@ -1,9 +1,9 @@
 // Circles UI. mountCircles(root, { source, prefix }) renders into any element, so the same code runs
 // standalone (index.html) or as a tab inside Vitals (pass prefix to keep its hash router out of the way).
-import * as P from './periods.js?v=6c9a76c0';
-import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=6c9a76c0';
-import { esc, avatar, ring, bar, ICONS } from './ui.js?v=6c9a76c0';
-import { INGEST_URL } from './config.js?v=6c9a76c0';
+import * as P from './periods.js?v=6153a960';
+import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=6153a960';
+import { esc, avatar, ring, bar, ICONS } from './ui.js?v=6153a960';
+import { INGEST_URL } from './config.js?v=6153a960';
 
 const PERIODS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
 const PREV_WORD = { day: 'yesterday', week: 'last week', month: 'last month', all: 'a week ago' };
@@ -291,7 +291,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
       <button class="c-switch" role="switch" aria-checked="${!!me.share[f.key]}" aria-label="Share ${f.label}" data-share="${f.key}"></button></li>`).join('');
     const list = members.map(m => `<li>${avatar(m)}<span class="c-who"><b>${esc(m.name)}${m.me ? ' <span class="c-pill">you</span>' : ''}${m.owner ? ' <span class="c-pill plain">owner</span>' : ''}</b>
       <small>${esc(m.device)} · joined ${P.parse(m.joinedOn).toLocaleDateString([], { month: 'short', year: 'numeric' })}</small></span>
-      <span class="muted small">${Object.values(m.share).filter(Boolean).length}/4 shared</span></li>`).join('');
+      <span class="c-end"><span class="muted small">${Object.values(m.share).filter(Boolean).length}/4 shared</span>${live && (live.admin || me.owner) && !m.me && !m.owner ? `<button class="c-btn danger sm" data-remove="${m.id}" data-remove-name="${esc(m.name)}">Remove</button>` : ''}</span></li>`).join('');
     return `<div class="c-two">
       <div class="c-col">
         <section class="c-card"><div class="c-card-head"><h2>${esc(circle.name)}</h2><span class="muted">${members.length} members</span></div>
@@ -459,6 +459,19 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
         <div class="c-row-actions end"><button class="c-btn ghost" value="cancel">Stay</button><button class="c-btn danger" value="leave">Leave</button></div></form>`;
       dlg.showModal();
       dlg.onclose = async () => { const v = dlg.returnValue; dlg.returnValue = ''; if (v !== 'leave') return; if (live) { try { await live.leave(); } catch (err) { toast(err.message); } } else toast('Demo only: nothing was changed'); };
+      return;
+    }
+    const rm = live && t.closest('[data-remove]');
+    if (rm) {
+      const { remove: id, removeName: name } = rm.dataset;
+      dlg.innerHTML = `<form method="dialog"><h2>Remove ${esc(name)} from ${esc(circle.name)}?</h2>
+        <p class="muted">They disappear from this circle's boards straight away. Their account and numbers are kept, and they can rejoin with an invite link.</p>
+        <div class="c-row-actions end"><button class="c-btn ghost" value="cancel">Cancel</button><button class="c-btn danger" value="remove">Remove</button></div></form>`;
+      dlg.showModal();
+      dlg.onclose = async () => {
+        const v = dlg.returnValue; dlg.returnValue = ''; if (v !== 'remove') return;
+        try { await live.removeMember(id); toast(`${name} removed`); await live.refresh(); prepare(members); render(); } catch (err) { toast(err.message); }
+      };
       return;
     }
     const del = live && t.closest('[data-del-user]');

@@ -1,7 +1,7 @@
 // Live data for Circles. Everything cross-user goes through the database's membership-checked functions,
 // so this file never touches another person's rows directly. Returns the same member shape as data-demo.js.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { addDays, todayIso } from './periods.js?v=6c9a76c0';
+import { addDays, todayIso } from './periods.js?v=6153a960';
 
 const PAGE = 1000;
 const HISTORY_DAYS = 400;
@@ -65,6 +65,7 @@ export function createSupabaseSource(url, key) {
     async createCircle(name, display) { const r = await rpc('create_circle', { p_name: name, p_display: display || null }); return r[0]; },
     async joinCircle(code, display) { const r = await rpc('join_circle', { p_code: code, p_display: display || null }); return r[0]; },
     leaveCircle: (id) => rpc('leave_circle', { p_circle: id }),
+    removeMember: (circle, user) => rpc('remove_member', { p_circle: circle, p_user: user }),
     setShare: (id, share) => rpc('set_share', { p_circle: id, p_share: share }),
 
     /* ----- your numbers ----- */

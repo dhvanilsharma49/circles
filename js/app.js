@@ -1,8 +1,8 @@
 // Live Circles: sign in → create or join a circle → the circle UI (circles.js) on real data.
-import { createSupabaseSource } from './data-supabase.js?v=6c9a76c0';
-import { mountCircles } from './circles.js?v=6c9a76c0';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=6c9a76c0';
-import { esc, ICONS } from './ui.js?v=6c9a76c0';
+import { createSupabaseSource } from './data-supabase.js?v=6153a960';
+import { mountCircles } from './circles.js?v=6153a960';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=6153a960';
+import { esc, ICONS } from './ui.js?v=6153a960';
 
 const KEY_PENDING = 'circles.pendingCode', KEY_CIRCLE = 'circles.circle';
 const store = {
@@ -52,6 +52,7 @@ async function openCircle(root, source, id, circles) {
     admin,
     circles: data.circles,
     switchTo(cid) { store.set(KEY_CIRCLE, cid); location.hash = '#/board'; location.reload(); },
+    removeMember: (uid) => source.removeMember(id, uid),
     async setShare(share) { await source.setShare(id, share); },
     async leave() { await source.leaveCircle(id); store.set(KEY_CIRCLE, null); location.hash = '#/board'; location.reload(); },
     async signOut() { await source.signOut(); store.set(KEY_CIRCLE, null); location.hash = ''; location.reload(); },
