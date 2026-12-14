@@ -1,9 +1,9 @@
 // Circles UI. mountCircles(root, { source, prefix }) renders into any element, so the same code runs
 // standalone (index.html) or as a tab inside Vitals (pass prefix to keep its hash router out of the way).
-import * as P from './periods.js?v=ecef22b6';
-import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=ecef22b6';
-import { esc, avatar, ring, bar, ICONS } from './ui.js?v=ecef22b6';
-import { INGEST_URL } from './config.js?v=ecef22b6';
+import * as P from './periods.js?v=e2e4685f';
+import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=e2e4685f';
+import { esc, avatar, ring, bar, ICONS } from './ui.js?v=e2e4685f';
+import { INGEST_URL } from './config.js?v=e2e4685f';
 
 const PERIODS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
 const PREV_WORD = { day: 'yesterday', week: 'last week', month: 'last month', all: 'a week ago' };
@@ -371,6 +371,19 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
     if (live && route.view === 'circle') fillGoogle();
     if (live?.admin && route.view === 'admin') fillAdmin();
   }
+  async function fillGoogle() {
+    const box = root.querySelector('#c-google'); if (!box) return;
+    try {
+      const g = await live.googleStatus();
+      if (!root.contains(box)) return;
+      const needs = g?.last_error?.startsWith('reconnect_required');
+      box.innerHTML = g
+        ? `<div class="c-conn"><span class="c-dot ${needs ? 'warn' : 'ok'}"></span><span class="c-who"><b>${needs ? 'Reconnect needed' : 'Google Health connected'}</b><small>${g.last_sync_at ? 'Last synced ' + new Date(g.last_sync_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'First import running, check back in a minute'}</small></span></div>
+           <div class="c-row-actions">${needs ? '<button class="c-btn" data-google-connect>Reconnect</button>' : '<button class="c-btn ghost" data-google-sync>Sync now</button>'}<button class="c-btn ghost" data-google-disconnect>Disconnect</button></div>`
+        : '<button class="c-btn wide" data-google-connect>Connect Google Health</button>';
+    } catch (err) { box.innerHTML = `<p class="c-err">${esc(err.message)}</p>`; }
+  }
+
   /* ---------- Admin page ---------- */
   function adminView() {
     return `<div class="c-admin"><section class="c-card"><div class="c-card-head"><h2>Accounts</h2><span class="muted" id="c-acc-count"></span></div>

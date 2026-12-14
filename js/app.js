@@ -1,8 +1,8 @@
 // Live Circles: sign in → create or join a circle → the circle UI (circles.js) on real data.
-import { createSupabaseSource } from './data-supabase.js?v=ecef22b6';
-import { mountCircles } from './circles.js?v=ecef22b6';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=ecef22b6';
-import { esc, ICONS } from './ui.js?v=ecef22b6';
+import { createSupabaseSource } from './data-supabase.js?v=e2e4685f';
+import { mountCircles } from './circles.js?v=e2e4685f';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=e2e4685f';
+import { esc, ICONS } from './ui.js?v=e2e4685f';
 
 const KEY_PENDING = 'circles.pendingCode', KEY_CIRCLE = 'circles.circle';
 const store = {
@@ -145,3 +145,6 @@ function startScreen(root, source, circles, problem = '') {
     } catch (err) { showErr(card, err.message); busy(btn, false, form.dataset.kind === 'create' ? 'Create' : 'Join'); }
   });
 }
+
+// Exposed so the screenshot page can render these screens on their own.
+export { authScreen, startScreen };
