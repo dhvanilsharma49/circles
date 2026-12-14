@@ -73,7 +73,13 @@ Circles gets your numbers on its own. There's nothing to type in each day.
 
   You only do this once. Circles only asks to *read* steps, active minutes, calories and sleep. It never asks for heart rate, and you stay connected afterwards without signing in again.
 - **Fitbit and Pixel Watch** users connect directly.
-- **Apple Watch or iPhone?** Apple Health data lives on your phone, so Circles can't read it directly. Bring your Apple Health data into the Google Health app first, then connect Google Health here. Before you invite everyone, check that your steps show up in the Google Health app.
+- **Apple Watch or iPhone?** Apple Health data lives on your phone, so Circles can't read it directly. Send it to the Google Health app first, then connect Google Health here. ([Google's guide](https://support.google.com/googlehealth/answer/17037331))
+  1. You need an iPhone on iOS 16.4 or newer, and the Google Health app signed in with an adult Google account.
+  2. In the Google Health app, tap **Connections**, then **Apps and services**, then **Apple Health**, then **Get started**.
+  3. Tap **Agree**, then **Turn All Categories On** (or at least steps, active calories and sleep) and tap **Allow**.
+  4. Check that your steps show up in the Google Health app, then connect Google Health in Circles.
+
+  Google Health reads about the last three months of Apple Health history. Active minutes may not come across from Apple Health, so that factor can stay empty for you. Circles skips any factor you have no data for. If you reinstall the Google Health app, connect Apple Health again.
 - Tap **Sync now** any time to refresh straight away, or **Disconnect** to stop. Disconnecting also revokes Circles' access at Google.
 
 ---
