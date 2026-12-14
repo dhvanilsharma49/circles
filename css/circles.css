@@ -245,8 +245,8 @@ a.c-row:hover { background: var(--surface-2); }
 .c-join-h { font-size: 26px; letter-spacing: -.02em; }
 .c-stack { display: flex; margin: 12px 0; padding-left: 8px; } .c-stack .c-av { margin-left: -8px; border: 2px solid var(--surface-1); width: 38px; height: 38px; }
 .c-checks { list-style: none; padding: 0; margin: 6px 0 12px; display: grid; gap: 8px; text-align: left; font-size: 13.5px; color: var(--text-secondary); }
-.c-checks li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
-.c-checks li::before { content: "✓"; color: var(--delta-good); font-weight: 700; }
+.c-checks li { position: relative; padding-left: 26px; }
+.c-checks li::before { content: "✓"; position: absolute; left: 4px; top: 0; color: var(--delta-good); font-weight: 700; }
 .c-checks b { color: var(--text-primary); font-weight: 500; }
 
 /* ---------- Tooltip, toast, dialog ---------- */

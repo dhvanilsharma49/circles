@@ -297,7 +297,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
         <section class="c-card"><div class="c-card-head"><h2>${esc(circle.name)}</h2><span class="muted">${members.length} members</span></div>
           <p class="muted">Friends see each other's daily averages only: never heart rate, sleep stages or anything minute-by-minute.</p>
           <div class="c-invite"><input readonly value="${esc(link)}" aria-label="Invite link" /><button class="c-btn" data-copy="${esc(link)}">Copy</button></div>
-          <div class="c-row-actions"><button class="c-btn ghost" data-native-share="${esc(link)}">Share…</button><a class="c-btn ghost" href="#${prefix}/join">Preview invite page</a></div></section>
+          <div class="c-row-actions"><button class="c-btn ghost" data-native-share="${esc(link)}">Share…</button>${live ? "" : `<a class="c-btn ghost" href="#${prefix}/join">Preview invite page</a>`}</div></section>
         <section class="c-card"><div class="c-card-head"><h2>Members</h2></div><ul class="c-plain">${list}</ul></section>
       </div>
       <div class="c-col">
@@ -345,7 +345,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
     const owner = members.find(m => m.owner) || members[0];
     return `<section class="c-card c-join"><div class="c-join-logo">${ICONS.logo}</div>
       <p class="muted">${esc(owner.name === 'You' ? 'Someone' : owner.name)} invited you to</p><h2 class="c-join-h">${esc(circle.name)}</h2>
-      <div class="c-stack" aria-label="${members.length} members">${members.slice(0, 6).map(m => avatar(m)).join('')}<span class="c-av md more">+${Math.max(0, members.length - 6)}</span></div>
+      <div class="c-stack" aria-label="${members.length} members">${members.slice(0, 6).map(m => avatar(m)).join('')}${members.length > 6 ? `<span class="c-av md more">+${members.length - 6}</span>` : ''}</div>
       <ul class="c-checks"><li>Friends see your <b>daily averages</b>: steps, active minutes, calories, sleep</li><li>You choose what to share, and can <b>leave any time</b></li><li>Heart rate and sleep stages <b>stay private</b></li></ul>
       <button class="c-btn wide" data-demo-join>Continue with Google</button><button class="c-btn ghost wide" data-demo-join>Continue with email</button>
       <p class="muted small">Preview only: nothing is created or sent from this screen.</p></section>`;
@@ -355,6 +355,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
   const VIEW_FN = { board: boardView, factors: factorsView, member: memberView, circle: circleView, join: joinView };
   function render() {
     route = parseRoute();
+    if (live && route.view === 'join') { location.replace('#' + prefix + '/board'); return; }
     const old = new Map();
     if (lastView === 'board' && route.view === 'board') main.querySelectorAll('.c-row[data-id]').forEach(el => old.set(el.dataset.id, el.getBoundingClientRect().top));
     main.innerHTML = VIEW_FN[route.view]();
