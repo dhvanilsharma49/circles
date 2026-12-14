@@ -10,6 +10,11 @@ const asEmail = (u) => `${String(u).trim().toLowerCase()}@circles-users.app`;
 
 export function createSupabaseSource(url, key) {
   const sb = createClient(url, key);
+  const this_call = async (fn, body) => {
+    const { data, error } = await sb.functions.invoke(fn, { body });
+    if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch { /* keep */ } throw new Error(m); }
+    return data;
+  };
   let uid = null;
 
   const fail = (error) => { throw new Error(error.message || String(error)); };
@@ -43,8 +48,9 @@ export function createSupabaseSource(url, key) {
       await rpc('set_profile', { p_name: name });
     },
     async signIn(username, password) {
-      const { error } = await sb.auth.signInWithPassword({ email: asEmail(username), password });
+      const { data, error } = await sb.auth.signInWithPassword({ email: asEmail(username), password });
       if (error) fail(error);
+      uid = data.session.user.id;
     },
     async signOut() { await sb.auth.signOut({ scope: 'local' }); },
     async hasProfile() {
@@ -69,6 +75,8 @@ export function createSupabaseSource(url, key) {
       return data;
     },
     isAdmin: () => rpc('is_admin'),
+    adminUsers: () => rpc('admin_list_users'),
+    adminDeleteUser: (user) => this_call('admin-users', { action: 'delete', user }),
     adminSubmitDay: ({ user, date, steps, active, kcal, sleep }) => rpc('admin_submit_day', { p_user: user, p_date: date, p_steps: steps ?? null, p_active: active ?? null, p_kcal: kcal ?? null, p_sleep: sleep ?? null }),
     createUploadKey: () => rpc('create_upload_key'),
     hasUploadKey: () => rpc('has_upload_key'),

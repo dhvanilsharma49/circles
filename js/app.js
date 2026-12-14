@@ -60,7 +60,7 @@ async function openCircle(root, source, id, circles) {
     async connectGoogle() { const r = await source.googleCall('google-oauth', { action: 'start', tz: Intl.DateTimeFormat().resolvedOptions().timeZone }); location.href = r.url; },
     disconnectGoogle: () => source.googleCall('google-oauth', { action: 'disconnect' }),
     syncGoogle: () => source.googleCall('google-sync', {}),
-    isAdmin: () => source.isAdmin(), adminSubmitDay: (d) => source.adminSubmitDay(d),
+    isAdmin: () => source.isAdmin(), adminUsers: () => source.adminUsers(), adminDeleteUser: (id) => source.adminDeleteUser(id), adminSubmitDay: (d) => source.adminSubmitDay(d),
     createUploadKey: () => source.createUploadKey(),
     hasUploadKey: () => source.hasUploadKey(),
     async refresh() { const fresh = await source.loadCircle(id); data.members.splice(0, data.members.length, ...fresh.members); },

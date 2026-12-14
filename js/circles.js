@@ -323,7 +323,10 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
           <label class="c-field"><span>Active min</span><input name="active" inputmode="numeric" /></label>
           <label class="c-field"><span>Calories</span><input name="kcal" inputmode="numeric" /></label>
           <label class="c-field"><span>Sleep (hours)</span><input name="sleep" inputmode="decimal" /></label>
-          <button class="c-btn" type="submit">Save</button></form></section>` : '';
+          <button class="c-btn" type="submit">Save</button></form></section>
+      <section class="c-card"><div class="c-card-head"><h2>Admin: accounts</h2><span class="muted" id="c-acc-count"></span></div>
+        <p class="muted">Every account in Circles, including ones in no circle. Deleting removes the sign-in, numbers, Google connection and any circles they own.</p>
+        <ul class="c-plain" id="c-accounts"><li class="muted small">Loading…</li></ul></section>` : '';
     return `<section class="c-card"><div class="c-card-head"><h2>Connect your data</h2></div>
         <p class="muted">Connect Google Health once and your numbers arrive on their own, every day. Nothing to type.</p>
         <div id="c-google" class="c-google"><p class="muted small">Checking…</p></div>
@@ -377,7 +380,18 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
     if (lastView !== route.view) window.scrollTo({ top: 0 });
     lastView = route.view;
     hideTip();
-    if (live && route.view === 'circle') fillGoogle();
+    if (live && route.view === 'circle') { fillGoogle(); if (live.admin) fillAccounts(); }
+  }
+  async function fillAccounts() {
+    const ul = root.querySelector('#c-accounts'); if (!ul) return;
+    try {
+      const rows = await live.adminUsers();
+      if (!root.contains(ul)) return;
+      root.querySelector('#c-acc-count').textContent = `${rows.length} account${rows.length === 1 ? '' : 's'}`;
+      ul.innerHTML = rows.map(u => `<li><span class="c-who"><b>${esc(u.display_name)}${u.is_admin ? ' <span class="c-pill plain">admin</span>' : ''}${u.user_id === me.id ? ' <span class="c-pill">you</span>' : ''}</b>
+        <small>${u.days} days · ${u.circles} circle${u.circles === 1 ? '' : 's'}${u.owned_circles ? ` (owns ${u.owned_circles})` : ''}${u.google ? ' · Google' : ''} · joined ${new Date(u.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' })}</small></span>
+        ${u.is_admin ? '' : `<button class="c-btn danger sm" data-del-user="${u.user_id}" data-del-name="${esc(u.display_name)}" data-del-owned="${u.owned_circles}">Delete</button>`}</li>`).join('');
+    } catch (err) { ul.innerHTML = `<li class="c-err">${esc(err.message)}</li>`; }
   }
   async function fillGoogle() {
     const box = root.querySelector('#c-google'); if (!box) return;
@@ -445,6 +459,21 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
         <div class="c-row-actions end"><button class="c-btn ghost" value="cancel">Stay</button><button class="c-btn danger" value="leave">Leave</button></div></form>`;
       dlg.showModal();
       dlg.onclose = async () => { const v = dlg.returnValue; dlg.returnValue = ''; if (v !== 'leave') return; if (live) { try { await live.leave(); } catch (err) { toast(err.message); } } else toast('Demo only: nothing was changed'); };
+      return;
+    }
+    const del = live && t.closest('[data-del-user]');
+    if (del) {
+      const { delUser: id, delName: name, delOwned: owned } = del.dataset;
+      dlg.innerHTML = `<form method="dialog"><h2>Delete ${esc(name)}?</h2>
+        <p class="muted">This permanently removes their sign-in, all their numbers and their Google connection.${+owned ? ` They own ${owned} circle${owned === '1' ? '' : 's'}, which will be deleted for everyone in ${owned === '1' ? 'it' : 'them'}.` : ''} This cannot be undone.</p>
+        <label class="c-field"><span>Type DELETE to confirm</span><input id="c-del-confirm" autocomplete="off" autocapitalize="characters" /></label>
+        <div class="c-row-actions end"><button class="c-btn ghost" value="cancel">Cancel</button><button class="c-btn danger" value="delete" id="c-del-go" disabled>Delete account</button></div></form>`;
+      dlg.querySelector('#c-del-confirm').addEventListener('input', ev => { dlg.querySelector('#c-del-go').disabled = ev.target.value.trim() !== 'DELETE'; });
+      dlg.showModal();
+      dlg.onclose = async () => {
+        const v = dlg.returnValue; dlg.returnValue = ''; if (v !== 'delete') return;
+        try { await live.adminDeleteUser(id); toast(`${name} deleted`); await live.refresh(); prepare(members); render(); } catch (err) { toast(err.message); }
+      };
       return;
     }
     if (live && t.closest('[data-sign-out]')) return live.signOut();

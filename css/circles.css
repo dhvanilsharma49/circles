@@ -293,3 +293,4 @@ a.c-row:hover { background: var(--surface-2); }
 .c-tip, .c-toast { pointer-events: none; }
 .circles a, .circles button, .circles summary, .circles label, .circles select { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .c-tab, .c-btn, .c-chip, .c-seg-btn, .c-switch, .c-icon { cursor: pointer; }
+.c-btn.sm { padding: 5px 12px; font-size: 12.5px; }

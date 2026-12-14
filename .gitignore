@@ -2,3 +2,4 @@
 .env.local
 supabase/.temp/
 ADMIN-LOGIN.txt
+tests/_admin_*.html
