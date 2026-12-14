@@ -1,3 +1,4 @@
 .DS_Store
 .env.local
 supabase/.temp/
+ADMIN-LOGIN.txt
