@@ -1,6 +1,6 @@
 // Simulated circle for designing the UI: 8 friends, up to 200 days of daily summaries.
 // A real source would return the same shape: { circle, members: [{ id, name, device, goals, share, days: Map(date -> {steps, active, kcal, sleep}) }] }.
-import { addDays, todayIso, parse } from './periods.js?v=0295b75e';
+import { addDays, todayIso, parse } from './periods.js?v=ecef22b6';
 
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const hash = (str) => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };

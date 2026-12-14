@@ -1,9 +1,9 @@
 // Circles UI. mountCircles(root, { source, prefix }) renders into any element, so the same code runs
 // standalone (index.html) or as a tab inside Vitals (pass prefix to keep its hash router out of the way).
-import * as P from './periods.js?v=0295b75e';
-import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=0295b75e';
-import { esc, avatar, ring, bar, ICONS } from './ui.js?v=0295b75e';
-import { INGEST_URL } from './config.js?v=0295b75e';
+import * as P from './periods.js?v=ecef22b6';
+import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=ecef22b6';
+import { esc, avatar, ring, bar, ICONS } from './ui.js?v=ecef22b6';
+import { INGEST_URL } from './config.js?v=ecef22b6';
 
 const PERIODS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
 const PREV_WORD = { day: 'yesterday', week: 'last week', month: 'last month', all: 'a week ago' };
@@ -375,7 +375,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
   function adminView() {
     return `<div class="c-admin"><section class="c-card"><div class="c-card-head"><h2>Accounts</h2><span class="muted" id="c-acc-count"></span></div>
         <p class="muted">Every account, the circles it is in, and what you can do. Removing someone from a circle keeps their account. Deleting an account removes the sign-in, numbers, Google connection and any circles it owns.</p>
-        <ul class="c-plain c-accts" id="c-accounts"><li class="muted small">Loading…</li></ul></section>
+        <ul class="c-accts" id="c-accounts"><li class="muted small">Loading…</li></ul></section>
       <section class="c-card"><div class="c-card-head"><h2>Enter a day</h2><span class="muted">${P.label('day', today)}</span></div>
         <p class="muted">For rare fixes only, such as a missed sync. Leave a box empty to keep what's there.</p>
         <form class="c-form grid" id="c-day" novalidate>

@@ -298,8 +298,14 @@ a.c-row:hover { background: var(--surface-2); }
 
 /* ---------- Admin page ---------- */
 .c-admin { display: grid; gap: 16px; max-width: 760px; margin: 0 auto; }
-.c-accts { display: grid; gap: 12px; }
+.c-accts { display: grid; gap: 12px; list-style: none; padding: 0; margin: 12px 0 0; }
 .c-acct { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); list-style: none; }
 .c-acct-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .c-mchips { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
 .c-mchip { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-1); }
+
+.c-acct, .c-acct-top, .c-mchip, .c-mchips { min-width: 0; }
+.c-acct-top .c-who, .c-mchip .c-who { min-width: 0; flex: 1; }
+.c-acct-top .c-who b, .c-mchip .c-who b { overflow-wrap: anywhere; }
+.c-acct-top > .c-btn, .c-mchip > .c-btn, .c-mchip > span.muted { flex: none; }
+@media (max-width: 760px) { .c-tab { padding: 6px 12px; } .c-tabs { gap: 0; } }
