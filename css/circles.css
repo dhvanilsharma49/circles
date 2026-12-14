@@ -29,9 +29,20 @@
 .c-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: transparent; font-size: 17px; line-height: 1; padding: 0 0 2px; transition: background .15s; }
 .c-icon:hover:not([disabled]) { background: var(--surface-2); }
 .c-me { display: grid; }
+.cs { position: relative; }
+.cs-pill { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-primary); font-size: 12.5px; font-weight: 600; letter-spacing: .03em; cursor: pointer; transition: background .15s; touch-action: manipulation; }
+.cs-pill:hover { background: var(--surface-2); }
+.cs-menu { width: max-content; position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; min-width: 210px; max-width: min(320px, 80vw); margin: 0; padding: 5px; list-style: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.cs-menu[hidden] { display: none; }
+.cs-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 9px; background: none; color: var(--text-primary); text-align: left; font-size: 13.5px; cursor: pointer; }
+.cs-menu button:hover, .cs-menu button.on { background: var(--surface-2); }
+.cs-menu b { flex: none; min-width: 44px; font-size: 12px; letter-spacing: .04em; color: var(--text-secondary); }
+.cs-menu span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (max-width: 760px) {
-  .c-top { grid-template-columns: 1fr auto; }
+  .c-top { grid-template-columns: 1fr auto; position: relative; }
+  .cs { position: static; }
+  .cs-menu { left: 0; right: 0; width: auto; max-width: none; min-width: 0; }
   .c-circle-chip { display: none; }
   .c-tabs { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; border-radius: 0; border: 0; border-top: 1px solid var(--border); padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--surface-1) 90%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); justify-content: space-around; gap: 0; }

@@ -1,9 +1,9 @@
 // Circles UI. mountCircles(root, { source, prefix }) renders into any element, so the same code runs
 // standalone (index.html) or as a tab inside Vitals (pass prefix to keep its hash router out of the way).
-import * as P from './periods.js?v=640145df';
-import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=640145df';
-import { esc, avatar, ring, bar, ICONS } from './ui.js?v=640145df';
-import { INGEST_URL } from './config.js?v=640145df';
+import * as P from './periods.js?v=f43ff0b1';
+import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=f43ff0b1';
+import { esc, avatar, ring, bar, ICONS } from './ui.js?v=f43ff0b1';
+import { INGEST_URL } from './config.js?v=f43ff0b1';
 
 const PERIODS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
 const PREV_WORD = { day: 'yesterday', week: 'last week', month: 'last month', all: 'a week ago' };
@@ -18,6 +18,21 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
   let route = parseRoute();
   let lastView = null, dir = 0;
 
+  /* ---------- Circle switcher (top bar) ---------- */
+  function acronym(name) {
+    const words = String(name).split(/[^A-Za-z0-9]+/).filter(Boolean);
+    if (!words.length) return '?';
+    return (words.length > 1 ? words.map(w => w[0]).join('').slice(0, 4) : words[0].slice(0, 3)).toUpperCase();
+  }
+  function switcherHtml() {
+    const list = live?.circles || [];
+    if (list.length < 2) return '';
+    const cur = list.find(c => c.id === circle.id) || list[0];
+    return `<div class="cs"><button class="cs-pill" data-switch-toggle aria-haspopup="listbox" aria-expanded="false" aria-label="Switch circle. Current: ${esc(cur.name)}" title="${esc(cur.name)}"><span class="c-dot"></span>${esc(acronym(cur.name))}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <ul class="cs-menu" role="listbox" hidden>${list.map(c => `<li><button role="option" data-switch-to="${c.id}" aria-selected="${c.id === cur.id}"${c.id === cur.id ? ' class="on"' : ''}><b>${esc(acronym(c.name))}</b><span>${esc(c.name)}</span></button></li>`).join('')}</ul></div>`;
+  }
+  function closeSwitch() { const m = root.querySelector('.cs-menu'); if (m) { m.hidden = true; root.querySelector('[data-switch-toggle]')?.setAttribute('aria-expanded', 'false'); } }
+
   /* ---------- Shell ---------- */
   root.innerHTML = `
     <header class="c-top">
@@ -28,7 +43,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
         <a class="c-tab" data-view="factors" href="#${prefix}/factors">${ICONS.factors}<span>Factors</span></a>
         <a class="c-tab" data-view="circle" href="#${prefix}/circle">${ICONS.circle}<span>Circle</span></a>
       </nav>
-      <div class="c-actions"><button class="c-icon" data-theme-toggle aria-label="Toggle light and dark theme" title="Theme">${ICONS.theme}</button>
+      <div class="c-actions">${switcherHtml()}<button class="c-icon" data-theme-toggle aria-label="Toggle light and dark theme" title="Theme">${ICONS.theme}</button>
         <a class="c-me" id="c-me" aria-label="Your profile"></a></div>
     </header>
     <main class="c-main" id="c-main"></main>
@@ -289,7 +304,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
   function circleView() {
     const link = live ? `${location.origin}${location.pathname}#/join/${circle.code}` : `${location.origin}${location.pathname}#${prefix}/join`;
     const toggles = FACTORS.map(f => `<li><span class="c-who"><b>${f.label}</b><small>${f.key === 'sleep' ? 'Average sleep duration' : 'Daily average'}</small></span>
-      <button class="c-switch" role="switch" aria-checked="${!!me.share[f.key]}" aria-label="Share ${f.label}" data-share="${f.key}"></button></li>`).join('');
+      <button class="cs" role="switch" aria-checked="${!!me.share[f.key]}" aria-label="Share ${f.label}" data-share="${f.key}"></button></li>`).join('');
     const list = members.map(m => `<li>${avatar(m)}<span class="c-who"><b>${esc(m.name)}${m.me ? ' <span class="c-pill">you</span>' : ''}${m.owner ? ' <span class="c-pill plain">owner</span>' : ''}</b>
       <small>${esc(m.device)} · joined ${P.parse(m.joinedOn).toLocaleDateString([], { month: 'short', year: 'numeric' })}</small></span>
       <span class="c-end"><span class="muted small">${Object.values(m.share).filter(Boolean).length}/4 shared</span>${live && (live.admin || me.owner) && !m.me && !m.owner ? `<button class="c-btn danger sm" data-remove="${m.id}" data-remove-name="${esc(m.name)}">Remove</button>` : ''}</span></li>`).join('');
@@ -443,8 +458,14 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
   root.addEventListener('focusout', hideTip);
   addEventListener('scroll', hideTip, { passive: true });
 
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSwitch(); });
   root.addEventListener('click', async e => {
     const t = e.target;
+    const swT = t.closest('[data-switch-toggle]');
+    if (swT) { const m = root.querySelector('.cs-menu'); m.hidden = !m.hidden; swT.setAttribute('aria-expanded', String(!m.hidden)); return; }
+    const swTo = t.closest('[data-switch-to]');
+    if (swTo) { closeSwitch(); if (swTo.dataset.switchTo !== circle.id) live.switchTo(swTo.dataset.switchTo); return; }
+    if (!t.closest('.cs')) closeSwitch();
     const tab = t.closest('a.c-tab');
     if (tab) { e.preventDefault(); const to = tab.getAttribute('href'); if (location.hash !== to) location.hash = to.slice(1); return; }
     const tipEl = t.closest('[data-tip]');

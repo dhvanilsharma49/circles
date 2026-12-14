@@ -5,7 +5,7 @@
 //   factor % = min(1, value / goal)         day score = average of the factors that member shares
 //   "hit" day = score >= 75%                streak = consecutive hit days up to the end of the period
 // Period results average the daily values over days that have data.
-import { addDays, bounds, shift, todayIso } from './periods.js?v=640145df';
+import { addDays, bounds, shift, todayIso } from './periods.js?v=f43ff0b1';
 
 export const FACTORS = [
   { key: 'steps',  label: 'Steps',           short: 'Steps',      glyph: '⚑', unit: '',     fmt: v => Math.round(v).toLocaleString() },

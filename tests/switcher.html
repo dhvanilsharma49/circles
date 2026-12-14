@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Circle switcher (fake data)</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/circles.css">
+<body><div id="circles" class="circles"></div><pre id="out"></pre>
+<script type="module">
+import { mountCircles } from '../js/circles.js'; import { createDemo } from '../js/data-demo.js';
+const src = createDemo(); const out = [];
+const cs = [{ id: 'c1', name: 'Gang!' }, { id: 'c2', name: 'chandigarh-ottawa' }, { id: 'c3', name: 'Weekend Runners With A Long Name' }];
+src.circle = { ...src.circle, id: 'c2', name: 'chandigarh-ottawa' };
+let switched = null;
+src.live = { circles: cs, switchTo: (id) => { switched = id; }, googleStatus: async () => null, refresh: async () => {} };
+const root = document.getElementById('circles');
+mountCircles(root, { source: src });
+const ok = (n, c) => out.push((c ? 'PASS ' : 'FAIL ') + n);
+const q = (s) => root.querySelector(s);
+ok('pill shows acronym CO', q('[data-switch-toggle]')?.textContent.trim() === 'CO');
+ok('menu hidden at start', q('.cs-menu').hidden);
+q('[data-switch-toggle]').click();
+ok('menu opens', !q('.cs-menu').hidden);
+ok('3 options w/ acronyms', [...root.querySelectorAll('.cs-menu b')].map(b => b.textContent).join(',') === 'GAN,CO,WRWA');
+q('#c-main').click();
+ok('outside tap closes', q('.cs-menu').hidden);
+q('[data-switch-toggle]').click(); q('[data-switch-to="c3"]').click();
+ok('choosing calls switchTo(c3)', switched === 'c3'); q('[data-switch-toggle]').click(); document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})); ok('Escape closes', q('.cs-menu').hidden); ok('menu closes after choice', q('.cs-menu').hidden);
+switched = null; q('[data-switch-toggle]').click(); q('[data-switch-to="c2"]').click();
+ok('current circle does nothing', switched === null);
+for (const h of ['#/factors', '#/circle', '#/board']) { location.hash = h; await new Promise(r => setTimeout(r, 200)); ok('pill on ' + h, !!q('[data-switch-toggle]')); }
+document.getElementById('out').textContent = out.join('\n') + '\n' + (out.some(l => l.startsWith('FAIL')) ? 'SOME FAIL' : 'ALL PASS');
+</script>
