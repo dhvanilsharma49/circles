@@ -1,10 +1,10 @@
 // Standalone entry point. Live (sign-in + database) when js/config.js has a project; the simulated demo with ?demo or when it is empty.
 // Inside Vitals you would instead call mountCircles(el, { source, prefix: '/circles' }).
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=c2247db0';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=adbcb403';
 
 const root = document.getElementById('circles');
 if (SUPABASE_URL && SUPABASE_KEY && !new URLSearchParams(location.search).has('demo')) {
-  import('./app.js?v=c2247db0').then(m => m.startLive(root)).catch(e => { root.innerHTML = `<p class="c-loading">Could not start: ${String(e.message).replace(/[<&]/g, '')}</p>`; });
+  import('./app.js?v=adbcb403').then(m => m.startLive(root)).catch(e => { root.innerHTML = `<p class="c-loading">Could not start: ${String(e.message).replace(/[<&]/g, '')}</p>`; });
 } else {
-  Promise.all([import('./circles.js?v=c2247db0'), import('./data-demo.js?v=c2247db0')]).then(([c, d]) => c.mountCircles(root, { source: d.createDemo() }));
+  Promise.all([import('./circles.js?v=adbcb403'), import('./data-demo.js?v=adbcb403')]).then(([c, d]) => c.mountCircles(root, { source: d.createDemo() }));
 }

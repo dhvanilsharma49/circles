@@ -1,8 +1,8 @@
 // Live Circles: sign in → create or join a circle → the circle UI (circles.js) on real data.
-import { createSupabaseSource } from './data-supabase.js?v=c2247db0';
-import { mountCircles } from './circles.js?v=c2247db0';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=c2247db0';
-import { esc, ICONS } from './ui.js?v=c2247db0';
+import { createSupabaseSource } from './data-supabase.js?v=adbcb403';
+import { mountCircles } from './circles.js?v=adbcb403';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=adbcb403';
+import { esc, ICONS } from './ui.js?v=adbcb403';
 
 const KEY_PENDING = 'circles.pendingCode', KEY_CIRCLE = 'circles.circle';
 const store = {
@@ -66,7 +66,7 @@ async function openCircle(root, source, id, circles) {
     createUploadKey: () => source.createUploadKey(),
     hasUploadKey: () => source.hasUploadKey(),
     async refresh() { const fresh = await source.loadCircle(id); data.members.splice(0, data.members.length, ...fresh.members); },
-    saveGoals: (goals) => source.setProfile({ name: data.members.find(m => m.me).name, goals }),
+    saveGoals: (goals, device) => source.setProfile({ name: data.members.find(m => m.me).name, device, goals }),
   };
   if (!location.hash || /^#\/join/.test(location.hash)) location.hash = '#/board';
   mountCircles(root, { source: { circle: data.circle, members: data.members, live, saveShare: null } });

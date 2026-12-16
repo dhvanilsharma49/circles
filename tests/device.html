@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Device picker (fake data)</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/circles.css">
+<body><div id="circles" class="circles"></div><pre id="out"></pre>
+<script type="module">
+import { mountCircles } from '../js/circles.js'; import { createDemo } from '../js/data-demo.js';
+const src = createDemo(); const out = [];
+const me = src.members.find(m => m.me); me.device = 'Not set';
+let saved = null;
+src.live = { circles: [{ id: 'c1', name: 'Gang!' }], googleStatus: async () => null, refresh: async () => {}, saveGoals: async (g, d) => { saved = { g, d }; me.device = d || me.device; } };
+const root = document.getElementById('circles'); location.hash = '#/circle';
+mountCircles(root, { source: src });
+const wait = (ms = 250) => new Promise(r => setTimeout(r, ms));
+const ok = (n, c, x = '') => out.push((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + x));
+const q = (s) => root.querySelector(s);
+await wait(400);
+const sel = q('#c-goals select[name="device"]');
+ok('device picker is in the goals form', !!sel);
+ok('starts on Not set', sel && sel.value === '', sel && sel.value);
+ok('lists Apple Watch and Fitbit Air', sel && [...sel.options].some(o => o.text === 'Apple Watch') && [...sel.options].some(o => o.text === 'Fitbit Air'));
+ok('no Active min field', !q('#c-goals [name="active"]'));
+sel.value = 'Apple Watch';
+q('#c-goals').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); await wait(500);
+ok('save sends the device', saved && saved.d === 'Apple Watch', JSON.stringify(saved));
+ok('goals still sent without active', saved && saved.g.steps > 0 && !('active' in saved.g));
+ok('picker now shows Apple Watch', q('#c-goals select[name="device"]')?.value === 'Apple Watch', q('#c-goals select[name="device"]')?.value);
+document.getElementById('out').textContent = out.join('\n') + '\n' + (out.some(l => l.startsWith('FAIL')) ? 'SOME FAIL' : 'ALL PASS');
+</script>

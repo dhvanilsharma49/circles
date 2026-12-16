@@ -1,9 +1,9 @@
 // Circles UI. mountCircles(root, { source, prefix }) renders into any element, so the same code runs
 // standalone (index.html) or as a tab inside Vitals (pass prefix to keep its hash router out of the way).
-import * as P from './periods.js?v=c2247db0';
-import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=c2247db0';
-import { esc, avatar, ring, bar, ICONS } from './ui.js?v=c2247db0';
-import { INGEST_URL } from './config.js?v=c2247db0';
+import * as P from './periods.js?v=adbcb403';
+import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=adbcb403';
+import { esc, avatar, ring, bar, ICONS } from './ui.js?v=adbcb403';
+import { INGEST_URL } from './config.js?v=adbcb403';
 
 const PERIODS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
 const PREV_WORD = { day: 'yesterday', week: 'last week', month: 'last month', all: 'a week ago' };
@@ -329,6 +329,9 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
 
   function livePanels() {
     const g = me.goals, d = today;
+    const DEVICES = ['Apple Watch', 'Fitbit', 'Fitbit Air', 'Pixel Watch', 'Garmin', 'Samsung', 'Whoop', 'Oura', 'Other'];
+    const devOpts = [...(me.device && me.device !== 'Not set' && !DEVICES.includes(me.device) ? [me.device] : []), ...DEVICES]
+      .map(x => `<option${x === me.device ? ' selected' : ''}>${esc(x)}</option>`).join('');
     const circlesList = live.circles.length > 1 ? `<label class="c-field"><span>Switch circle</span><select id="c-switch">${live.circles.map(c => `<option value="${c.id}"${c.id === circle.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>` : '';
     return `<section class="c-card"><div class="c-card-head"><h2>Connect your data</h2></div>
         <p class="muted">Connect Google Health once and your numbers arrive on their own, every day. Nothing to type.</p>
@@ -336,10 +339,11 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
         <p class="muted small">Apple Watch? Get your Apple Health data into the Google Health app first, then connect here. Circles only reads steps, calories and sleep. Never heart rate.</p></section>
       <section class="c-card"><div class="c-card-head"><h2>Your goals</h2></div>
         <form class="c-form grid" id="c-goals" novalidate>
+          <label class="c-field wide"><span>Your device</span><select name="device"><option value=""${me.device === 'Not set' ? ' selected' : ''}>Not set</option>${devOpts}</select></label>
           <label class="c-field"><span>Steps</span><input name="steps" inputmode="numeric" value="${g.steps}" /></label>
           <label class="c-field"><span>Calories</span><input name="kcal" inputmode="numeric" value="${g.kcal}" /></label>
           <label class="c-field"><span>Sleep (hours)</span><input name="sleep" inputmode="decimal" value="${g.sleep / 60}" /></label>
-          <button class="c-btn ghost" type="submit">Save goals</button></form>
+          <button class="c-btn ghost" type="submit">Save</button></form>
         <p class="muted small">Everyone is scored against their own goals, so a 10,000-step goal and a 6,000-step goal compete fairly.</p></section>
       <section class="c-card"><div class="c-card-head"><h2>Account</h2></div>
         ${circlesList}<div class="c-row-actions"><button class="c-btn ghost" data-add-circle>New or join another circle</button><button class="c-btn ghost" data-sign-out>Sign out</button></div></section>`;
@@ -565,7 +569,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
       } else {
         const goals = { steps: num('steps'), kcal: num('kcal'), sleep: Math.round(Number(v('sleep').replace(',', '.')) * 60) };
         if (Object.values(goals).some(x => !Number.isFinite(x) || x <= 0)) return toast('Goals must be numbers above zero');
-        await live.saveGoals(goals); await live.refresh(); prepare(members); render(); toast('Goals saved');
+        await live.saveGoals(goals, v('device') || undefined); await live.refresh(); prepare(members); render(); toast('Saved');
       }
     } catch (err) { toast(err.message); }
   });
