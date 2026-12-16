@@ -1,8 +1,8 @@
 // Live Circles: sign in → create or join a circle → the circle UI (circles.js) on real data.
-import { createSupabaseSource } from './data-supabase.js?v=adbcb403';
-import { mountCircles } from './circles.js?v=adbcb403';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=adbcb403';
-import { esc, ICONS } from './ui.js?v=adbcb403';
+import { createSupabaseSource } from './data-supabase.js?v=1e689e35';
+import { mountCircles } from './circles.js?v=1e689e35';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1e689e35';
+import { esc, ICONS } from './ui.js?v=1e689e35';
 
 const KEY_PENDING = 'circles.pendingCode', KEY_CIRCLE = 'circles.circle';
 const store = {
