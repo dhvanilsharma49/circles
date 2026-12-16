@@ -1,9 +1,10 @@
 // Circles UI. mountCircles(root, { source, prefix }) renders into any element, so the same code runs
 // standalone (index.html) or as a tab inside Vitals (pass prefix to keep its hash router out of the way).
-import * as P from './periods.js?v=34a4f02f';
-import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=34a4f02f';
-import { esc, avatar, ring, bar, ICONS } from './ui.js?v=34a4f02f';
-import { INGEST_URL } from './config.js?v=34a4f02f';
+import * as P from './periods.js?v=59b08ebd';
+import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=59b08ebd';
+import { esc, avatar, ring, bar, ICONS } from './ui.js?v=59b08ebd';
+import { INGEST_URL } from './config.js?v=59b08ebd';
+import { pullToRefresh } from './pull.js?v=59b08ebd';
 
 const PERIODS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
 const PREV_WORD = { day: 'yesterday', week: 'last week', month: 'last month', all: 'a week ago' };
@@ -583,6 +584,22 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
   // switching period or date afterwards works as usual.
   if (/\/(day|week|month|all)(\/|\?|$)/.test(location.hash)) history.replaceState(null, '', href({ period: 'day', date: today }));
   render();
+  // Pull down from the top of any screen to sync and reload everything.
+  let lastSync = 0;
+  pullToRefresh({
+    isBlocked: () => !!document.querySelector('dialog[open]') || !!root.querySelector('.cs-menu:not([hidden])'),
+    onRefresh: async () => {
+      if (!live) { await new Promise(r => setTimeout(r, 400)); toast('Demo only: nothing to sync'); return; }
+      try {
+        if (Date.now() - lastSync > 30000) { // ask Google for fresh numbers, but not more than every 30 s
+          lastSync = Date.now();
+          await Promise.race([live.syncGoogle().catch(() => {}), new Promise(r => setTimeout(r, 20000))]);
+        }
+        await live.refresh(); prepare(members); render(); toast('Up to date');
+      } catch { toast('Couldn’t refresh. Check your connection'); }
+    },
+  });
+
   const back = new URLSearchParams(location.hash.split('?')[1] || '').get('google');
   if (live && back) {
     const msg = { connected: 'Google Health connected. Importing your days…', partial: 'Connected, but some permissions were not granted', expired: 'That took too long. Please try again', failed: 'Could not connect. Please try again', access_denied: 'Connection cancelled' }[back] || 'Google connection: ' + back;

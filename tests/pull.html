@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pull to refresh (fake data)</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/circles.css">
+<body><div id="circles" class="circles"></div><pre id="out"></pre>
+<script type="module">
+import { mountCircles } from '../js/circles.js'; import { createDemo } from '../js/data-demo.js';
+const out = [], wait = (ms = 300) => new Promise(r => setTimeout(r, ms));
+const ok = (n, c, x = '') => out.push((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + x));
+const src = createDemo(); let synced = 0, refreshed = 0;
+src.live = { circles: [{ id: 'c1', name: 'Gang!' }], googleStatus: async () => null, syncGoogle: async () => { synced++; }, refresh: async () => { refreshed++; } };
+const root = document.getElementById('circles'); location.hash = '#/board';
+mountCircles(root, { source: src }); await wait(500);
+
+// Fake finger: plain events carrying a touches list (the handler only reads touches).
+const fire = (type, x, y, target = document.body) => { const e = new Event(type, { bubbles: true, cancelable: true }); e.touches = type === 'touchend' ? [] : [{ clientX: x, clientY: y }]; e.changedTouches = [{ clientX: x, clientY: y }]; target.dispatchEvent(e); return e; };
+async function drag(dy, dx = 0, { target } = {}) { fire('touchstart', 200, 300, target); let last; for (let i = 1; i <= 8; i++) last = fire('touchmove', 200 + dx * i / 8, 300 + dy * i / 8, target); fire('touchend', 200 + dx, 300 + dy, target); await wait(1100); return last; }
+const ind = () => document.querySelector('.c-ptr');
+
+ok('pull indicator exists', !!ind());
+let mv = await drag(220);
+ok('long pull at top refreshes', refreshed === 1, 'refreshed=' + refreshed);
+ok('long pull asks Google to sync', synced === 1, 'synced=' + synced);
+ok('pull stops the browser bounce', mv.defaultPrevented);
+ok('says Up to date', /Up to date/.test(document.querySelector('.c-toast')?.textContent || ''), document.querySelector('.c-toast')?.textContent);
+ok('indicator hides again', ind().style.opacity === '0' && !ind().classList.contains('busy'), ind().style.opacity);
+
+await drag(220);
+ok('second pull within 30s refreshes but does not re-sync', refreshed === 2 && synced === 1, `refreshed=${refreshed} synced=${synced}`);
+
+await drag(60);
+ok('short pull does nothing', refreshed === 2, 'refreshed=' + refreshed);
+
+await drag(220, 260);
+ok('sideways swipe does nothing', refreshed === 2, 'refreshed=' + refreshed);
+
+await drag(-220);
+ok('upward drag does nothing', refreshed === 2, 'refreshed=' + refreshed);
+
+document.body.style.minHeight = '3000px'; window.scrollTo({ top: 400, behavior: 'instant' }); await wait(300);
+ok('page is scrolled', window.scrollY > 100, window.scrollY);
+await drag(220);
+ok('pull while scrolled down does nothing', refreshed === 2, 'refreshed=' + refreshed);
+window.scrollTo({ top: 0, behavior: 'instant' }); await wait(300);
+ok('back at the top', window.scrollY === 0, window.scrollY);
+
+const dlg = document.createElement('dialog'); document.body.appendChild(dlg); dlg.show();
+await drag(220);
+ok('pull with a dialog open does nothing', refreshed === 2, 'refreshed=' + refreshed);
+dlg.close(); dlg.remove(); window.scrollTo({ top: 0, behavior: 'instant' }); await wait(300);
+ok('scrolled to top before the last pull', window.scrollY === 0, window.scrollY);
+
+await drag(220);
+ok('works again after the dialog closes', refreshed === 3, 'refreshed=' + refreshed);
+
+// Demo mode (no live source) should not throw and should say so
+document.getElementById('out').textContent = out.join('\n') + '\n' + (out.some(l => l.startsWith('FAIL')) ? 'SOME FAIL' : 'ALL PASS');
+</script>

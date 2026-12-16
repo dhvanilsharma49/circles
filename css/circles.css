@@ -323,3 +323,13 @@ a.c-row:hover { background: var(--surface-2); }
 
 .c-gnote { font-size: 12.5px; line-height: 1.45; margin: 10px 0 0; }
 .c-gnote b { color: var(--text-primary, inherit); font-weight: 600; }
+
+/* Pull-to-refresh */
+html { overscroll-behavior-y: contain; }
+.c-ptr { position: fixed; z-index: 55; left: 50%; top: max(8px, env(safe-area-inset-top)); width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-1); color: var(--text-secondary); border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0, 0, 0, .14); pointer-events: none; opacity: 0; }
+.c-ptr svg { transform: rotate(var(--r, 0deg)); }
+.c-ptr.ready { color: var(--series-1); }
+.c-ptr.busy { color: var(--series-1); }
+.c-ptr.busy svg { animation: c-ptr-spin .8s linear infinite; }
+@keyframes c-ptr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .c-ptr.busy svg { animation-duration: 2s; } }
