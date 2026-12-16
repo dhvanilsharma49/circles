@@ -1,4 +1,4 @@
-// Pull each connected person's DAILY totals (steps, active minutes, active calories, sleep) from the Google Health API.
+// Pull each connected person's DAILY totals (steps, active calories, sleep) from the Google Health API.
 // Every run re-reads the last 3 days (late watch syncs), then backfills older days in 30-day chunks up to ~120 days.
 // Auth: x-sync-key (scheduler), or a signed-in user (their own data only). Body {user} limits a scheduler call to one person.
 import { accessToken, admin, CORS, HEALTH, healthFetch, json, ReconnectRequired, safeEqual, userFromRequest, allPages } from '../_shared/google.ts';
@@ -24,7 +24,7 @@ const civilToIso = (c: any) => { const d = c?.date ?? c; return `${d.year}-${Str
 const num = (v: unknown) => (v == null || v === '' ? null : Number(v));
 
 /* ---------- Readers ---------- */
-type Daily = Record<string, { steps?: number; active?: number; kcal?: number; sleep?: number }>;
+type Daily = Record<string, { steps?: number; kcal?: number; sleep?: number }>;
 
 async function rollupPages(token: string, type: string, from: string, to: string, maxDays: number) {
   const out: any[] = [];
@@ -42,12 +42,6 @@ async function rollupPages(token: string, type: string, from: string, to: string
 
 const READERS: Record<string, (t: string, tz: string, from: string, to: string, d: Daily) => Promise<void>> = {
   async steps(t, _tz, from, to, d) { for (const p of await rollupPages(t, 'steps', from, to, 90)) (d[civilToIso(p.civilStartTime)] ??= {}).steps = Math.round(num(p.steps?.countSum) ?? 0); },
-  async active(t, _tz, from, to, d) {
-    for (const p of await rollupPages(t, 'active-minutes', from, to, 14)) {
-      const lv = p.activeMinutes?.activeMinutesRollupByActivityLevel ?? [];
-      (d[civilToIso(p.civilStartTime)] ??= {}).active = Math.round(lv.filter((x: any) => x.activityLevel === 'MODERATE' || x.activityLevel === 'VIGOROUS').reduce((s: number, x: any) => s + (num(x.activeMinutesSum) ?? 0), 0));
-    }
-  },
   async kcal(t, _tz, from, to, d) {
     for (const p of await rollupPages(t, 'active-energy-burned', from, to, 90)) { const v = num(p.activeEnergyBurned?.kcalSum); if (v != null) (d[civilToIso(p.civilStartTime)] ??= {}).kcal = Math.round(v); }
   },

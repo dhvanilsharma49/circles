@@ -1,5 +1,5 @@
 // Receives a person's daily numbers from an Apple Shortcut, Health Auto Export, or Vitals.
-//   POST  x-upload-key: cu_…   body: { "date": "2026-12-13", "steps": 9120, "active": 41, "kcal": 560, "sleep": 442 }
+//   POST  x-upload-key: cu_…   body: { "date": "2026-12-13", "steps": 9120, "kcal": 560, "sleep": 442 }
 //         or { "days": [ { "date": …, … }, … ] }  (up to 120 days)
 // The key identifies the person (only its hash is stored). Fields are optional; missing ones are left unchanged.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
   for (const d of input) {
     if (!/^\d{4}-\d\d-\d\d$/.test(d?.date ?? '') || Date.parse(d.date) > today || Date.parse(d.date) < Date.parse('2015-01-01')) return json({ error: `Bad date: ${d?.date}` }, 400);
     const row: Record<string, unknown> = { user_id: owner.user_id, date: d.date, source: String(d.source ?? 'upload').slice(0, 30), updated_at: new Date().toISOString() };
-    for (const [k, max] of [['steps', 200000], ['active', 1440], ['kcal', 20000], ['sleep', 1440]] as const) {
+    for (const [k, max] of [['steps', 200000], ['kcal', 20000], ['sleep', 1440]] as const) {
       const v = num(d[k], max);
       if (v !== undefined) row[k] = v;
     }
