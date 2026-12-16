@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>Opens on today</title><pre id="out">running…</pre>
+<script>
+const log = []; const ok = (n, c, x = '') => log.push((c ? 'PASS ' : 'FAIL ') + n + (x ? '  [' + x + ']' : ''));
+const wait = (ms = 300) => new Promise(r => setTimeout(r, ms));
+async function open(hash) {
+  const f = document.createElement('iframe'); f.style.cssText = 'width:1000px;height:800px;border:0'; document.body.append(f);
+  f.src = '/index.html?demo' + hash; await new Promise(r => f.onload = r); await wait(700); return f;
+}
+const on = (f) => f.contentDocument.querySelector('.c-seg-btn.on')?.textContent.trim();
+(async () => {
+  try {
+    let f = await open('');                                  ok('bare link opens on Day', on(f) === 'Day', on(f));
+    f = await open('#/board');                               ok('#/board opens on Day', on(f) === 'Day', on(f));
+    f = await open('#/board/week/2026-12-01');               ok('old week link resets to Day', on(f) === 'Day', on(f));
+    ok('... date reset to today', !/2026-12-01/.test(f.contentWindow.location.hash), f.contentWindow.location.hash);
+    f = await open('#/board/month/2026-10-05?m=sleep');      ok('old month link resets to Day', on(f) === 'Day', on(f));
+    ok('... keeps the chosen factor', /m=sleep/.test(f.contentWindow.location.hash), f.contentWindow.location.hash);
+    f = await open('#/factors/all');                         ok('factors "all time" link resets to Day', on(f) === 'Day' && f.contentDocument.querySelector('.c-nav-label') != null, on(f));
+    f = await open('#/circle');                              ok('circle tab still opens', !!f.contentDocument.querySelector('.c-main'));
+    // switching afterwards still works
+    f = await open('#/board');
+    const d = f.contentDocument, w = f.contentWindow;
+    [...d.querySelectorAll('.c-seg-btn')].find(a => a.textContent.trim() === 'Week').click(); await wait(500);
+    ok('user can switch to Week', on(f) === 'Week' && /\/week\//.test(w.location.hash), on(f));
+    [...d.querySelectorAll('.c-seg-btn')].find(a => a.textContent.trim() === 'Month').click(); await wait(500);
+    ok('user can switch to Month', on(f) === 'Month', on(f));
+    [...d.querySelectorAll('.c-seg-btn')].find(a => a.textContent.trim() === 'Day').click(); await wait(500);
+    const before = w.location.hash; d.querySelector('[data-nav="-1"]')?.click(); await wait(500);
+    ok('user can step back to an earlier day', w.location.hash !== before, before + ' -> ' + w.location.hash);
+  } catch (e) { log.push('FAIL exception ' + e.message); }
+  document.getElementById('out').textContent = log.join('\n') + '\n' + (log.some(l => l.startsWith('FAIL')) ? 'SOME FAIL' : 'ALL PASS');
+})();
+</script>

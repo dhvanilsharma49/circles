@@ -1,9 +1,9 @@
 // Circles UI. mountCircles(root, { source, prefix }) renders into any element, so the same code runs
 // standalone (index.html) or as a tab inside Vitals (pass prefix to keep its hash router out of the way).
-import * as P from './periods.js?v=f43ff0b1';
-import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=f43ff0b1';
-import { esc, avatar, ring, bar, ICONS } from './ui.js?v=f43ff0b1';
-import { INGEST_URL } from './config.js?v=f43ff0b1';
+import * as P from './periods.js?v=5960fd3b';
+import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=5960fd3b';
+import { esc, avatar, ring, bar, ICONS } from './ui.js?v=5960fd3b';
+import { INGEST_URL } from './config.js?v=5960fd3b';
 
 const PERIODS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
 const PREV_WORD = { day: 'yesterday', week: 'last week', month: 'last month', all: 'a week ago' };
@@ -61,7 +61,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
     const [path, qs = ''] = h.split('?');
     const seg = path.split('/').filter(Boolean);
     const q = new URLSearchParams(qs);
-    const r = { view: 'board', period: 'week', date: today, metric: 'score', by: 'pct', id: null };
+    const r = { view: 'board', period: 'day', date: today, metric: 'score', by: 'pct', id: null };
     if (VIEWS.includes(seg[0])) r.view = seg[0];
     let i = 1;
     if (r.view === 'member') { r.id = seg[1] || 'you'; i = 2; }
@@ -577,6 +577,9 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
     if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
   });
 
+  // Opening Circles always lands on today. An old link or bookmark that points at an earlier week or day is reset to today;
+  // switching period or date afterwards works as usual.
+  if (/\/(day|week|month|all)(\/|\?|$)/.test(location.hash)) history.replaceState(null, '', href({ period: 'day', date: today }));
   render();
   const back = new URLSearchParams(location.hash.split('?')[1] || '').get('google');
   if (live && back) {
