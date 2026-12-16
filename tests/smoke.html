@@ -37,11 +37,11 @@ f.onload = async () => {
 
     $('.c-row[data-id="riya"]').click(); await wait();
     ok('Row opens the member view', w.location.hash.includes('/member/riya'), w.location.hash);
-    ok('Member has 5 tiles and 14 bars', $$('.c-tile').length === 5 && $$('.c-colwrap').length === 14, $$('.c-tile').length + '/' + $$('.c-colwrap').length);
+    ok('Member has 4 tiles and 14 bars', $$('.c-tile').length === 4 && $$('.c-colwrap').length === 14, $$('.c-tile').length + '/' + $$('.c-colwrap').length);
     ok('Bars carry tooltips', !!$('.c-colwrap').dataset.tip);
 
     w.location.hash = '#/factors/week'; await wait();
-    ok('Factors shows 5 cards and 4 records', $$('.c-fcard').length === 5 && $$('.c-rec').length === 4, $$('.c-fcard').length + '/' + $$('.c-rec').length);
+    ok('Factors shows 4 cards and 4 records', $$('.c-fcard').length === 4 && $$('.c-rec').length === 4, $$('.c-fcard').length + '/' + $$('.c-rec').length);
     $('.c-fcard').click(); await wait();
     ok('Factor card opens its board', w.location.hash.startsWith('#/board') && w.location.hash.includes('m=steps'), w.location.hash);
 
@@ -52,9 +52,9 @@ f.onload = async () => {
     w.location.hash = '#/board/week?m=sleep'; await wait();
     ok('Hidden factor: you are listed as Not shared', $$('.muted-row').some(r => /You/.test(r.textContent) && /Not shared/.test(r.textContent)));
     w.location.hash = '#/circle'; await wait();
-    for (const k of ['steps', 'active', 'kcal']) { $(`[data-share="${k}"]`).click(); await wait(80); }
+    for (const k of ['steps', 'kcal']) { $(`[data-share="${k}"]`).click(); await wait(80); }
     ok('Cannot hide the last shared factor', $('[data-share="kcal"]').getAttribute('aria-checked') === 'true' || /at least one/.test($('.c-toast').textContent), $('.c-toast').textContent);
-    for (const k of ['steps', 'active', 'kcal', 'sleep']) { const s = $(`[data-share="${k}"]`); if (s.getAttribute('aria-checked') === 'false') s.click(); await wait(80); }
+    for (const k of ['steps', 'kcal', 'sleep']) { const s = $(`[data-share="${k}"]`); if (s.getAttribute('aria-checked') === 'false') s.click(); await wait(80); }
 
     w.location.hash = '#/join'; await wait(); ok('Join preview renders', !!$('.c-join'));
     w.location.hash = '#/member/nobody/week'; await wait(); ok('Unknown member falls back', !!$('.c-mhead'));

@@ -1,8 +1,8 @@
 // Live Circles: sign in → create or join a circle → the circle UI (circles.js) on real data.
-import { createSupabaseSource } from './data-supabase.js?v=5960fd3b';
-import { mountCircles } from './circles.js?v=5960fd3b';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=5960fd3b';
-import { esc, ICONS } from './ui.js?v=5960fd3b';
+import { createSupabaseSource } from './data-supabase.js?v=c2247db0';
+import { mountCircles } from './circles.js?v=c2247db0';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=c2247db0';
+import { esc, ICONS } from './ui.js?v=c2247db0';
 
 const KEY_PENDING = 'circles.pendingCode', KEY_CIRCLE = 'circles.circle';
 const store = {
@@ -94,7 +94,7 @@ function authScreen(root, source, mode = 'in') {
       <button class="c-btn wide" type="submit">${up ? 'Create account' : 'Sign in'}</button>
     </form>
     <p class="muted small">${up ? 'Already have an account?' : 'New here?'} <a href="#" data-switch>${up ? 'Sign in' : 'Create an account'}</a></p>
-    <ul class="c-checks c-gate-points"><li>Only <b>daily averages</b>: steps, active minutes, calories, sleep</li><li>You choose what to share, and can <b>leave any time</b></li></ul>`);
+    <ul class="c-checks c-gate-points"><li>Only <b>daily averages</b>: steps, calories, sleep</li><li>You choose what to share, and can <b>leave any time</b></li></ul>`);
   card.querySelector('[data-switch]').onclick = (e) => { e.preventDefault(); authScreen(root, source, up ? 'in' : 'up'); };
   card.querySelector('form').onsubmit = async (e) => {
     e.preventDefault();

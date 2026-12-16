@@ -1,15 +1,14 @@
 // Circles scoring and ranking. Pure functions over members' daily summaries, no DOM.
 //
-// A member's day is { steps, active (min), kcal, sleep (min) }, each compared with that member's OWN goal,
+// A member's day is { steps, kcal, sleep (min) }, each compared with that member's OWN goal,
 // so people of different fitness levels (and different watches) compete fairly:
 //   factor % = min(1, value / goal)         day score = average of the factors that member shares
 //   "hit" day = score >= 75%                streak = consecutive hit days up to the end of the period
 // Period results average the daily values over days that have data.
-import { addDays, bounds, shift, todayIso } from './periods.js?v=5960fd3b';
+import { addDays, bounds, shift, todayIso } from './periods.js?v=c2247db0';
 
 export const FACTORS = [
   { key: 'steps',  label: 'Steps',           short: 'Steps',      glyph: '⚑', unit: '',     fmt: v => Math.round(v).toLocaleString() },
-  { key: 'active', label: 'Active minutes',  short: 'Active min', glyph: '◔', unit: 'min',  fmt: v => String(Math.round(v)) },
   { key: 'kcal',   label: 'Active calories', short: 'Calories',   glyph: '✦', unit: 'kcal', fmt: v => Math.round(v).toLocaleString() },
   { key: 'sleep',  label: 'Sleep',           short: 'Sleep',      glyph: '☾', unit: '',     fmt: v => `${Math.floor(v / 60)}h ${String(Math.round(v % 60)).padStart(2, '0')}m` },
 ];

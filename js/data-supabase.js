@@ -1,7 +1,7 @@
 // Live data for Circles. Everything cross-user goes through the database's membership-checked functions,
 // so this file never touches another person's rows directly. Returns the same member shape as data-demo.js.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { addDays, todayIso } from './periods.js?v=5960fd3b';
+import { addDays, todayIso } from './periods.js?v=c2247db0';
 
 const PAGE = 1000;
 const HISTORY_DAYS = 400;
@@ -79,7 +79,7 @@ export function createSupabaseSource(url, key) {
     adminUsers: () => rpc('admin_list_users'),
     adminMemberships: () => rpc('admin_memberships'),
     adminDeleteUser: (user) => this_call('admin-users', { action: 'delete', user }),
-    adminSubmitDay: ({ user, date, steps, active, kcal, sleep }) => rpc('admin_submit_day', { p_user: user, p_date: date, p_steps: steps ?? null, p_active: active ?? null, p_kcal: kcal ?? null, p_sleep: sleep ?? null }),
+    adminSubmitDay: ({ user, date, steps, kcal, sleep }) => rpc('admin_submit_day', { p_user: user, p_date: date, p_steps: steps ?? null, p_active: null, p_kcal: kcal ?? null, p_sleep: sleep ?? null }),
     createUploadKey: () => rpc('create_upload_key'),
     hasUploadKey: () => rpc('has_upload_key'),
 
@@ -96,12 +96,12 @@ export function createSupabaseSource(url, key) {
       const byUser = new Map();
       for (const d of days) {
         if (!byUser.has(d.user_id)) byUser.set(d.user_id, new Map());
-        byUser.get(d.user_id).set(d.date, { steps: d.steps, active: d.active, kcal: d.kcal, sleep: d.sleep });
+        byUser.get(d.user_id).set(d.date, { steps: d.steps, kcal: d.kcal, sleep: d.sleep });
       }
       const members = people.map(p => ({
         id: p.user_id, name: p.display_name, device: p.device || 'Not set', me: p.user_id === uid, owner: p.role === 'owner',
-        goals: { steps: p.goals.steps, active: p.goals.active, kcal: p.goals.kcal, sleep: p.goals.sleep },
-        share: { steps: true, active: true, kcal: true, sleep: true, ...p.share },
+        goals: { steps: p.goals.steps, kcal: p.goals.kcal, sleep: p.goals.sleep },
+        share: { steps: true, kcal: true, sleep: true, ...p.share },
         days: byUser.get(p.user_id) || new Map(),
         joinedOn: p.joined_at.slice(0, 10),
       }));

@@ -2,14 +2,14 @@
 
 For what the app does and how to use it, see the [main README](../README.md).
 
-Friends see each other's **daily and weekly averages**: steps, active minutes, calories and sleep. Never heart rate or anything minute-by-minute. Works standalone or as a tab inside [Vitals](https://github.com/dhvanilsharma49/vitals).
+Friends see each other's **daily and weekly averages**: steps, calories and sleep. Never heart rate or anything minute-by-minute. Works standalone or as a tab inside [Vitals](https://github.com/dhvanilsharma49/vitals).
 
 The UI runs on **simulated data** with `?demo` (8 friends, 200 days), or **live** against its own Supabase project (sign-in, circles, invites, daily numbers).
 
 ## Screens
 | Screen | What it does |
 |---|---|
-| **Board** | Day / Week / Month / All-time leaderboard. Chips switch between Overall, Steps, Active min, Calories, Sleep and Streak. "% of goal" ranks fairly across different goals; "Actual" ranks raw numbers. Podium, your standing and the gap to #1, highlights. |
+| **Board** | Day / Week / Month / All-time leaderboard. Chips switch between Overall, Steps, Calories, Sleep and Streak. "% of goal" ranks fairly across different goals; "Actual" ranks raw numbers. Podium, your standing and the gap to #1, highlights. |
 | **Factors** | Top 3 in every factor at a glance, plus all-time records. Tap a card for the full board. |
 | **Member** | One person: factor tiles with rank, and 14 daily-score bars against the circle average. |
 | **Circle** | Invite link, members, and what *you* share (switches change the board immediately). |

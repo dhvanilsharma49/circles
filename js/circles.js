@@ -1,9 +1,9 @@
 // Circles UI. mountCircles(root, { source, prefix }) renders into any element, so the same code runs
 // standalone (index.html) or as a tab inside Vitals (pass prefix to keep its hash router out of the way).
-import * as P from './periods.js?v=5960fd3b';
-import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=5960fd3b';
-import { esc, avatar, ring, bar, ICONS } from './ui.js?v=5960fd3b';
-import { INGEST_URL } from './config.js?v=5960fd3b';
+import * as P from './periods.js?v=c2247db0';
+import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=c2247db0';
+import { esc, avatar, ring, bar, ICONS } from './ui.js?v=c2247db0';
+import { INGEST_URL } from './config.js?v=c2247db0';
 
 const PERIODS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
 const PREV_WORD = { day: 'yesterday', week: 'last week', month: 'last month', all: 'a week ago' };
@@ -333,11 +333,10 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
     return `<section class="c-card"><div class="c-card-head"><h2>Connect your data</h2></div>
         <p class="muted">Connect Google Health once and your numbers arrive on their own, every day. Nothing to type.</p>
         <div id="c-google" class="c-google"><p class="muted small">Checking…</p></div>
-        <p class="muted small">Apple Watch? Get your Apple Health data into the Google Health app first, then connect here. Circles only reads steps, active minutes, calories and sleep. Never heart rate.</p></section>
+        <p class="muted small">Apple Watch? Get your Apple Health data into the Google Health app first, then connect here. Circles only reads steps, calories and sleep. Never heart rate.</p></section>
       <section class="c-card"><div class="c-card-head"><h2>Your goals</h2></div>
         <form class="c-form grid" id="c-goals" novalidate>
           <label class="c-field"><span>Steps</span><input name="steps" inputmode="numeric" value="${g.steps}" /></label>
-          <label class="c-field"><span>Active min</span><input name="active" inputmode="numeric" value="${g.active}" /></label>
           <label class="c-field"><span>Calories</span><input name="kcal" inputmode="numeric" value="${g.kcal}" /></label>
           <label class="c-field"><span>Sleep (hours)</span><input name="sleep" inputmode="decimal" value="${g.sleep / 60}" /></label>
           <button class="c-btn ghost" type="submit">Save goals</button></form>
@@ -351,7 +350,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
     return `<section class="c-card c-join"><div class="c-join-logo">${ICONS.logo}</div>
       <p class="muted">${esc(owner.name === 'You' ? 'Someone' : owner.name)} invited you to</p><h2 class="c-join-h">${esc(circle.name)}</h2>
       <div class="c-stack" aria-label="${members.length} members">${members.slice(0, 6).map(m => avatar(m)).join('')}${members.length > 6 ? `<span class="c-av md more">+${members.length - 6}</span>` : ''}</div>
-      <ul class="c-checks"><li>Friends see your <b>daily averages</b>: steps, active minutes, calories, sleep</li><li>You choose what to share, and can <b>leave any time</b></li><li>Heart rate and sleep stages <b>stay private</b></li></ul>
+      <ul class="c-checks"><li>Friends see your <b>daily averages</b>: steps, calories, sleep</li><li>You choose what to share, and can <b>leave any time</b></li><li>Heart rate and sleep stages <b>stay private</b></li></ul>
       <button class="c-btn wide" data-demo-join>Continue with Google</button><button class="c-btn ghost wide" data-demo-join>Continue with email</button>
       <p class="muted small">Preview only: nothing is created or sent from this screen.</p></section>`;
   }
@@ -410,7 +409,6 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
           <label class="c-field wide"><span>Person</span><select name="user" id="c-day-user"></select></label>
           <label class="c-field"><span>Date</span><input name="date" type="date" value="${today}" max="${today}" /></label>
           <label class="c-field"><span>Steps</span><input name="steps" inputmode="numeric" /></label>
-          <label class="c-field"><span>Active min</span><input name="active" inputmode="numeric" /></label>
           <label class="c-field"><span>Calories</span><input name="kcal" inputmode="numeric" /></label>
           <label class="c-field"><span>Sleep (hours)</span><input name="sleep" inputmode="decimal" /></label>
           <button class="c-btn" type="submit">Save</button></form></section></div>`;
@@ -485,7 +483,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
     const sw = t.closest('[data-share]');
     if (sw) {
       const k = sw.dataset.share, on = !me.share[k];
-      if (!on && Object.values(me.share).filter(Boolean).length === 1) return toast('Share at least one thing to stay in the circle');
+      if (!on && FACTORS.filter(f => me.share[f.key]).length === 1) return toast('Share at least one thing to stay in the circle');
       me.share[k] = on; prepare(members); source.saveShare?.(me.share);
       render(); toast(on ? `Now sharing ${FACTOR[k].short.toLowerCase()}` : `${FACTOR[k].short} hidden from the circle`);
       if (live) live.setShare(me.share).catch(err => { me.share[k] = !on; prepare(members); render(); toast(err.message); });
@@ -560,12 +558,12 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
     const v = (n) => f.elements[n].value.trim(), num = (n) => (v(n) === '' ? undefined : Math.round(Number(v(n).replace(',', '.'))));
     try {
       if (f.id === 'c-day') {
-        const day = { date: v('date'), steps: num('steps'), active: num('active'), kcal: num('kcal'), sleep: v('sleep') === '' ? undefined : Math.round(Number(v('sleep').replace(',', '.')) * 60) };
-        if (![day.steps, day.active, day.kcal, day.sleep].some(x => x != null)) return toast('Enter at least one number');
-        if ([day.steps, day.active, day.kcal, day.sleep].some(x => x != null && (!Number.isFinite(x) || x < 0))) return toast('Numbers only, please');
+        const day = { date: v('date'), steps: num('steps'), kcal: num('kcal'), sleep: v('sleep') === '' ? undefined : Math.round(Number(v('sleep').replace(',', '.')) * 60) };
+        if (![day.steps, day.kcal, day.sleep].some(x => x != null)) return toast('Enter at least one number');
+        if ([day.steps, day.kcal, day.sleep].some(x => x != null && (!Number.isFinite(x) || x < 0))) return toast('Numbers only, please');
         await live.adminSubmitDay({ ...day, user: v('user') }); await live.refresh(); prepare(members); render(); toast('Saved');
       } else {
-        const goals = { steps: num('steps'), active: num('active'), kcal: num('kcal'), sleep: Math.round(Number(v('sleep').replace(',', '.')) * 60) };
+        const goals = { steps: num('steps'), kcal: num('kcal'), sleep: Math.round(Number(v('sleep').replace(',', '.')) * 60) };
         if (Object.values(goals).some(x => !Number.isFinite(x) || x <= 0)) return toast('Goals must be numbers above zero');
         await live.saveGoals(goals); await live.refresh(); prepare(members); render(); toast('Goals saved');
       }

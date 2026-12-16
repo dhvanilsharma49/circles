@@ -1,7 +1,7 @@
 # Circles
 
 **See how you and your friends and family are doing, one day at a time.**
-Circles puts everyone's daily steps, active minutes, calories and sleep on one friendly leaderboard, so you can compare, cheer each other on, and see who's on top.
+Circles puts everyone's daily steps, calories and sleep on one friendly leaderboard, so you can compare, cheer each other on, and see who's on top.
 
 **Open it here: https://dhvanilsharma49.github.io/circles/** (works on any phone or computer, nothing to install)
 
@@ -71,7 +71,7 @@ Circles gets your numbers on its own. There's nothing to type in each day.
   2. Tap **Go to … (unsafe)**. Google adds the "unsafe" label to every unverified app.
   3. Tick the two read-only permissions and tap **Continue**.
 
-  You only do this once. Circles only asks to *read* steps, active minutes, calories and sleep. It never asks for heart rate, and you stay connected afterwards without signing in again.
+  You only do this once. Circles only asks to *read* steps, calories and sleep. It never asks for heart rate, and you stay connected afterwards without signing in again.
 - **Fitbit and Pixel Watch** users connect directly.
 - **Apple Watch or iPhone?** Apple Health data lives on your phone, so Circles can't read it directly. Send it to the Google Health app first, then connect Google Health here. ([Google's guide](https://support.google.com/googlehealth/answer/17037331))
   1. You need an iPhone on iOS 16.4 or newer, and the Google Health app signed in with an adult Google account.
@@ -79,7 +79,7 @@ Circles gets your numbers on its own. There's nothing to type in each day.
   3. Tap **Agree**, then **Turn All Categories On** (or at least steps, active calories and sleep) and tap **Allow**.
   4. Check that your steps show up in the Google Health app, then connect Google Health in Circles.
 
-  Google Health reads about the last three months of Apple Health history. Active minutes may not come across from Apple Health, so that factor can stay empty for you. Circles skips any factor you have no data for. If you reinstall the Google Health app, connect Apple Health again.
+  Google Health reads about the last three months of Apple Health history. Circles skips any factor you have no data for. If you reinstall the Google Health app, connect Apple Health again.
 - Tap **Sync now** any time to refresh straight away, or **Disconnect** to stop. Disconnecting also revokes Circles' access at Google.
 
 ---
@@ -96,7 +96,7 @@ The **Board** tab is the heart of Circles. It ranks everyone in your circle.
 </table>
 
 - **Day · Week · Month · All time**: pick the period at the top. Use the **‹ ›** arrows (or swipe left and right) to look at earlier days, weeks and months. Weeks run Monday to Sunday.
-- **Metric chips**: rank by **Overall**, **Steps**, **Active min**, **Calories**, **Sleep** or **Streak**. Everyone is on one board and the order changes right in front of you.
+- **Metric chips**: rank by **Overall**, **Steps**, **Calories**, **Sleep** or **Streak**. Everyone is on one board and the order changes right in front of you.
 - **% of goal | Actual**: *% of goal* is the fair view, because it compares everyone against their own goal. *Actual* ranks the raw numbers, such as who walked the most steps.
 - **Your standing**: your rank, your score, how you moved since last period (▲ up, ▼ down) and how far you are from the person above you.
 - **Podium and leaderboard**: the top three in rings, then everyone with a progress bar. You're highlighted in blue.
@@ -106,7 +106,7 @@ The **Board** tab is the heart of Circles. It ranks everyone in your circle.
 
 ## 6. Factors: who's best at what
 
-The **Factors** tab shows the top three in every category on one screen: steps, active minutes, calories, sleep and streaks. Tap any card for that category's full leaderboard.
+The **Factors** tab shows the top three in every category on one screen: steps, calories, sleep and streaks. Tap any card for that category's full leaderboard.
 
 It also lists **records** for your circle: the longest streak, the most steps in a day, the best night's sleep and the best week.
 
@@ -126,18 +126,18 @@ Tap a name on the board to open their profile: a ring for their overall score, t
 
 Fair doesn't mean identical, so Circles compares each person with **their own goals**.
 
-- Every day, each thing you share (steps, active minutes, calories, sleep) is turned into a percentage of **your** goal, capped at 100%.
+- Every day, each thing you share (steps, calories, sleep) is turned into a percentage of **your** goal, capped at 100%.
 - Your **daily score** is the average of those percentages.
 - A day with **75% or more** counts as a **hit day**. A **streak** is hit days in a row.
 - Weekly, monthly and all-time scores are the average of the days that have data. **A day with no data is simply skipped**, never counted as zero, so a missed sync doesn't hurt anyone.
 
-Starting goals are 10,000 steps, 45 active minutes, 600 active calories and 8 hours of sleep. **Change yours** in the Circle tab under **Your goals**.
+Starting goals are 10,000 steps, 600 active calories and 8 hours of sleep. **Change yours** in the Circle tab under **Your goals**.
 
 ---
 
 ## You're in control of what's shared
 
-On the **Circle** tab, **What you share** has a switch for each of steps, active minutes, calories and sleep. Turn one off and it disappears from the circle straight away, and your overall score is then based only on what you still share. (You need to share at least one thing to stay in a circle.)
+On the **Circle** tab, **What you share** has a switch for each of steps, calories and sleep. Turn one off and it disappears from the circle straight away, and your overall score is then based only on what you still share. (You need to share at least one thing to stay in a circle.)
 
 - **Leave a circle** any time with **Leave circle** at the bottom of the Circle tab. Your numbers disappear from its board. You can rejoin later with an invite link.
 - **More circles**: under **Account**, use **New or join another circle**, and the **Switch circle** menu to move between them.
