@@ -1,7 +1,7 @@
 // Live data for Circles. Everything cross-user goes through the database's membership-checked functions,
 // so this file never touches another person's rows directly. Returns the same member shape as data-demo.js.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { addDays, todayIso } from './periods.js?v=42e1487d';
+import { addDays, todayIso } from './periods.js?v=eaabd0fb';
 
 const PAGE = 1000;
 const HISTORY_DAYS = 400;

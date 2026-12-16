@@ -242,7 +242,7 @@ a.c-row:hover { background: var(--surface-2); }
 .c-btn.ghost:hover { background: var(--surface-2); opacity: 1; }
 .c-btn.danger { background: transparent; color: var(--div-neg); border-color: color-mix(in srgb, var(--div-neg) 40%, transparent); }
 .c-btn.wide { width: 100%; margin-top: 10px; }
-.c-row-actions { display: flex; gap: 8px; flex-wrap: wrap; } .c-row-actions.end { justify-content: flex-end; margin-top: 16px; }
+.c-row-actions { display: flex; gap: 8px; flex-wrap: wrap; } .c-field + .c-row-actions { margin-top: 14px; } .c-row-actions.end { justify-content: flex-end; margin-top: 16px; }
 .c-plain { list-style: none; margin: 4px 0 0; padding: 0; display: grid; }
 .c-plain li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
 .c-plain li:last-child { border-bottom: 0; }
