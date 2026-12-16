@@ -1,9 +1,9 @@
 // Circles UI. mountCircles(root, { source, prefix }) renders into any element, so the same code runs
 // standalone (index.html) or as a tab inside Vitals (pass prefix to keep its hash router out of the way).
-import * as P from './periods.js?v=eaabd0fb';
-import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=eaabd0fb';
-import { esc, avatar, ring, bar, ICONS } from './ui.js?v=eaabd0fb';
-import { INGEST_URL } from './config.js?v=eaabd0fb';
+import * as P from './periods.js?v=34a4f02f';
+import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=34a4f02f';
+import { esc, avatar, ring, bar, ICONS } from './ui.js?v=34a4f02f';
+import { INGEST_URL } from './config.js?v=34a4f02f';
 
 const PERIODS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
 const PREV_WORD = { day: 'yesterday', week: 'last week', month: 'last month', all: 'a week ago' };
@@ -304,7 +304,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
   function circleView() {
     const link = live ? `${location.origin}${location.pathname}#/join/${circle.code}` : `${location.origin}${location.pathname}#${prefix}/join`;
     const toggles = FACTORS.map(f => `<li><span class="c-who"><b>${f.label}</b><small>${f.key === 'sleep' ? 'Average sleep duration' : 'Daily average'}</small></span>
-      <button class="cs" role="switch" aria-checked="${!!me.share[f.key]}" aria-label="Share ${f.label}" data-share="${f.key}"></button></li>`).join('');
+      <button class="c-switch" role="switch" aria-checked="${!!me.share[f.key]}" aria-label="Share ${f.label}" data-share="${f.key}"></button></li>`).join('');
     const list = members.map(m => `<li>${avatar(m)}<span class="c-who"><b>${esc(m.name)}${m.me ? ' <span class="c-pill">you</span>' : ''}${m.owner ? ' <span class="c-pill plain">owner</span>' : ''}</b>
       <small>${esc(m.device)} · joined ${P.parse(m.joinedOn).toLocaleDateString([], { month: 'short', year: 'numeric' })}</small></span>
       <span class="c-end"><span class="muted small">${Object.values(m.share).filter(Boolean).length}/4 shared</span>${live && (live.admin || me.owner) && !m.me && !m.owner ? `<button class="c-btn danger sm" data-remove="${m.id}" data-remove-name="${esc(m.name)}">Remove</button>` : ''}</span></li>`).join('');

@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Share switches look like switches</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/circles.css">
+<body><div id="circles" class="circles"></div><pre id="out"></pre>
+<script type="module">
+import { mountCircles } from '../js/circles.js'; import { createDemo } from '../js/data-demo.js';
+const out = [], wait = (ms = 300) => new Promise(r => setTimeout(r, ms));
+const ok = (n, c, x = '') => out.push((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + x));
+const src = createDemo(); const me = src.members.find(m => m.me); me.share.sleep = false;
+const root = document.getElementById('circles'); location.hash = '#/circle';
+mountCircles(root, { source: src }); await wait(500);
+const sw = [...root.querySelectorAll('[data-share]')];
+ok('three share switches', sw.length === 3, sw.length);
+const cs = sw.map(b => getComputedStyle(b));
+ok('each is a 44x26 pill switch', cs.every(c => c.width === '44px' && c.height === '26px'), cs.map(c => c.width + 'x' + c.height).join(','));
+const on = sw.find(b => b.getAttribute('aria-checked') === 'true'), off = sw.find(b => b.getAttribute('aria-checked') === 'false');
+ok('on and off have different colours', on && off && getComputedStyle(on).backgroundColor !== getComputedStyle(off).backgroundColor, on && off && getComputedStyle(on).backgroundColor + ' vs ' + getComputedStyle(off).backgroundColor);
+ok('on switch is blue', on && getComputedStyle(on).backgroundColor === 'rgb(37, 125, 224)' || on && getComputedStyle(on).backgroundColor === 'rgb(51, 140, 237)', on && getComputedStyle(on).backgroundColor);
+ok('the circle switcher class is not on a share switch', sw.every(b => !b.classList.contains('cs')));
+document.getElementById('out').textContent = out.join('\n') + '\n' + (out.some(l => l.startsWith('FAIL')) ? 'SOME FAIL' : 'ALL PASS');
+</script>
