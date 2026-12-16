@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>Leave / sign out placement</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/circles.css">
+<body><div id="circles" class="circles"></div><pre id="out"></pre>
+<script type="module">
+import { mountCircles } from '../js/circles.js'; import { createDemo } from '../js/data-demo.js';
+const out = [], wait = (ms = 300) => new Promise(r => setTimeout(r, ms));
+const ok = (n, c, x = '') => out.push((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + x));
+const src = createDemo(); let signedOut = 0, left = 0;
+src.live = { circles: [{ id: 'c1', name: 'Gang!' }], googleStatus: async () => null, refresh: async () => {}, saveGoals: async () => {}, signOut: async () => { signedOut++; }, leave: async () => { left++; } };
+const root = document.getElementById('circles'); location.hash = '#/circle';
+mountCircles(root, { source: src }); await wait(500);
+const acct = [...root.querySelectorAll('.c-card')].find(c => /Account/.test(c.querySelector('h2')?.textContent || ''));
+ok('Leave circle is in the Account card', !!acct?.querySelector('[data-leave]'));
+ok('Sign out is no longer in the Account card', !acct?.querySelector('[data-sign-out]'));
+const bottom = root.querySelector('.c-col:last-child > [data-sign-out]');
+ok('Sign out is the standalone button at the bottom', !!bottom, bottom?.outerHTML);
+ok('only one of each', root.querySelectorAll('[data-leave]').length === 1 && root.querySelectorAll('[data-sign-out]').length === 1);
+root.querySelector('[data-sign-out]').click(); await wait(200);
+ok('Sign out still works', signedOut === 1);
+root.querySelector('[data-leave]').click(); await wait(300);
+const dlg = document.querySelector('dialog');
+ok('Leave opens the confirm dialog', !!dlg && /Leave/.test(dlg.textContent) && left === 0, dlg?.textContent);
+document.getElementById('out').textContent = out.join('\n') + '\n' + (out.some(l => l.startsWith('FAIL')) ? 'SOME FAIL' : 'ALL PASS');
+</script>

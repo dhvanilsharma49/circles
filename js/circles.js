@@ -1,9 +1,9 @@
 // Circles UI. mountCircles(root, { source, prefix }) renders into any element, so the same code runs
 // standalone (index.html) or as a tab inside Vitals (pass prefix to keep its hash router out of the way).
-import * as P from './periods.js?v=1e689e35';
-import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=1e689e35';
-import { esc, avatar, ring, bar, ICONS } from './ui.js?v=1e689e35';
-import { INGEST_URL } from './config.js?v=1e689e35';
+import * as P from './periods.js?v=42e1487d';
+import { FACTORS, FACTOR, METRICS, HIT, prepare, stat, rank, rangeOf, prevRangeOf, records, circleDayScore } from './model.js?v=42e1487d';
+import { esc, avatar, ring, bar, ICONS } from './ui.js?v=42e1487d';
+import { INGEST_URL } from './config.js?v=42e1487d';
 
 const PERIODS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
 const PREV_WORD = { day: 'yesterday', week: 'last week', month: 'last month', all: 'a week ago' };
@@ -323,7 +323,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
           <p class="muted small">Heart rate, HRV and sleep stages are never shared with a circle.</p></section>
         ${live ? livePanels() : `<section class="c-card"><div class="c-card-head"><h2>Where your data comes from</h2></div>
           <p class="muted">${esc(me.device)} via Vitals. Friends on an iPhone can send theirs from Apple Health with a Shortcut.</p></section>`}
-        <button class="c-btn danger" data-leave>Leave circle</button>
+        ${live ? '<button class="c-btn ghost" data-sign-out>Sign out</button>' : '<button class="c-btn danger" data-leave>Leave circle</button>'}
       </div></div>`;
   }
 
@@ -346,7 +346,7 @@ export function mountCircles(root, { source, prefix = '' } = {}) {
           <button class="c-btn ghost" type="submit">Save</button></form>
         <p class="muted small">Everyone is scored against their own goals, so a 10,000-step goal and a 6,000-step goal compete fairly.</p></section>
       <section class="c-card"><div class="c-card-head"><h2>Account</h2></div>
-        ${circlesList}<div class="c-row-actions"><button class="c-btn ghost" data-add-circle>New or join another circle</button><button class="c-btn ghost" data-sign-out>Sign out</button></div></section>`;
+        ${circlesList}<div class="c-row-actions"><button class="c-btn ghost" data-add-circle>New or join another circle</button><button class="c-btn danger" data-leave>Leave circle</button></div></section>`;
   }
 
   function joinView() {
